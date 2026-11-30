@@ -161,3 +161,59 @@ sources:
     landing_page: "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-unmanned-aircraft-systems"
     ear_codes: ["D0593E"]
     preferred_format: xml
+
+  continuing-airworthiness:
+    title: "Continuing Airworthiness"
+    authority: "EASA"
+    type: "regulation"
+    # Regulation (EU) No 1321/2014: Part-M, Part-ML, Part-145, Part-66,
+    # Part-147, Part-T, Part-CAMO, Part-CAO.
+    aliases:
+      - Part-M
+      - partm
+      - Part-145
+      - part145
+      - Part-66
+      - part66
+      - Part-CAMO
+      - camo
+      - "1321/2014"
+      - caw
+    landing_page: "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-continuing-airworthiness"
+    # earName in publication-history.xml varies by a no-break space; the code
+    # does not. Newest XML: "Revision from September 2025" (2025-09-02).
+    ear_codes: ["95CADA"]
+    preferred_format: xml
+
+  air-ops:
+    title: "Air Operations"
+    authority: "EASA"
+    type: "regulation"
+    # Regulation (EU) No 965/2012: Part-ARO, ORO, CAT, SPA, NCC, NCO, SPO.
+    aliases:
+      - Air-OPS
+      - airops
+      - Part-CAT
+      - "965/2012"
+    landing_page: "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-air-operations"
+    # Newest XML: "Revision 24 from March 2026" (2026-03-27).
+    ear_codes: ["4E4220"]
+    preferred_format: xml
+
+  aircrew:
+    title: "Aircrew"
+    authority: "EASA"
+    type: "regulation"
+    # Regulation (EU) No 1178/2011: Part-FCL, Part-MED, Part-CC, Part-ATO,
+    # Part-ARA, Part-ORA.
+    aliases:
+      - Part-FCL
+      - partfcl
+      - fcl
+      - Part-MED
+      - "1178/2011"
+    landing_page: "https://www.easa.europa.eu/en/document-library/easy-access-rules/easy-access-rules-aircrew"
+    # Newest XML: "Revision from October 2026" (2026-11-19), first seen in the
+    # 2026-11-30 copy of publication-history.xml.
+    ear_codes: ["CEB6F1"]
+    preferred_format: xml

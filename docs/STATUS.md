@@ -41,7 +41,7 @@ for how to use the tool see the [README](../README.md) and the
 
 | Area | Status | Notes |
 |------|--------|--------|
-| EASA catalog | **12 entries** | 11 convert; `cs-p` is PDF-only and flagged. `cs-etso` XML since Amdt 17, verified 2026-11-06 (294/294 topics); 277 items designated by ETSO number. `tests/test_history.py` ties each entry's format to publication-history.xml |
+| EASA catalog | **15 entries** | 14 convert; `continuing-airworthiness` (1402 topics), `air-ops` (3776) and `aircrew` (1185) added and deep-checked 2026-11-30, topic counts equal to source, 0 conflicting ERulesIds; `cs-p` is PDF-only and flagged. `cs-etso` XML since Amdt 17, verified 2026-11-06 (294/294 topics); 277 items designated by ETSO number. `tests/test_history.py` ties each entry's format to publication-history.xml |
 | FAA catalog | **6 entries, experimental** | far-21/23/25/27/43/91 via the public eCFR API |
 | FAA adapter | **Experimental** | Fetch, parse, search, refs. Tables flattened and images skipped — both reported, never silent. Output shape may change. |
 | ASTM | **Out of scope** | Paywalled, cannot be redistributed — adapter removed |
@@ -53,7 +53,7 @@ for how to use the tool see the [README](../README.md) and the
 | Offline suite | **Green** | `pytest` passes with no network and no samples present |
 | Real-document smokes | **Pinned fetch** | Publications no longer committed; `fetch_samples.py` reproduces them by sha256 |
 | CI | **Done** | ruff + pytest matrix, adapter smoke, pinned real-sample smoke |
-| Catalog health | **Done, deep** | Weekly resolve + download + parse of all 18 entries; reports drift as an artifact |
+| Catalog health | **Done, deep** | Weekly resolve + download + parse of all 21 entries; reports drift as an artifact |
 | Live smoke | **Done** | Manual / weekly `cs-vla` + `cs-25` fetch |
 
 ## Open items
@@ -67,6 +67,13 @@ for how to use the tool see the [README](../README.md) and the
    default smoke matrix on runtime grounds.
 
 ## Resolved
+
+- **Lower-case EAR code** (2026-11-30) — EASA back-filled an Occurrence
+  Reporting generation as `03c2c2_…`, and the strict parser rejected the whole
+  publication-history.xml, so every fetch fell back to the landing page. Codes
+  are now matched case-insensitively. Nobody noticed for weeks because a manual
+  catalog-health run had sat queued since 2026-11-06 and no scheduled run had
+  happened since.
 
 - **Catalog verification** (2026-08-10) — all 18 entries checked end to end for
   the first time. Found and fixed: the resolver silently substituted a PDF when

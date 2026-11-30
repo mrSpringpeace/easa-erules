@@ -212,7 +212,7 @@ Local XML/DOCX ───────────────────┤
 **EASA** — `sources/easa.yaml`, keyed on stable landing pages rather than
 fragile direct URLs:
 
-`cs-vla`, `cs-lsa`, `cs-22`, `cs-23`, `cs-25`, `cs-27`, `cs-29`, `cs-e`, `cs-etso`, `part-21`, `uas-rules`
+`cs-vla`, `cs-lsa`, `cs-22`, `cs-23`, `cs-25`, `cs-27`, `cs-29`, `cs-e`, `cs-etso`, `part-21`, `uas-rules`, `continuing-airworthiness`, `air-ops`, `aircrew`
 
 Versions come from EASA's
 [`publication-history.xml`](https://www.easa.europa.eu/gcs/files/publication-history.xml),

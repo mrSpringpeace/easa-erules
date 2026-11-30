@@ -108,10 +108,10 @@ per-document cache location.
 **EASA** — `src/easa_erules/sources/easa.yaml`. Each entry carries `ear_codes`,
 its key into EASA's `publication-history.xml`, from which versions, generation
 dates and publisher MD5s are read; the **landing page** is the fallback, used
-only with a `publication_history_unavailable` warning. Eleven publications
+only with a `publication_history_unavailable` warning. Fourteen publications
 convert:
 
-`cs-vla`, `cs-lsa`, `cs-22`, `cs-23`, `cs-25`, `cs-27`, `cs-29`, `cs-e`, `cs-etso`, `part-21`, `uas-rules`
+`cs-vla`, `cs-lsa`, `cs-22`, `cs-23`, `cs-25`, `cs-27`, `cs-29`, `cs-e`, `cs-etso`, `part-21`, `uas-rules`, `continuing-airworthiness`, `air-ops`, `aircrew`
 
 `cs-etso` converts from Amendment 17 (generated 2026-10-15); earlier amendments
 exist as PDF only. Each ETSO is one item designated by its number as printed

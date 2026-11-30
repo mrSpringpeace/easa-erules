@@ -35,6 +35,10 @@ Facts the code below relies on, each checked against the 2026-11-06 copy:
 - One entry is one *generation*, not one amendment. The same ``notes`` can
   appear on several entries (CS-29 "Amendment 10" as XML on 2022-12-19 and as
   PDF on 2022-12-20), and ``notes`` is free text with typos ("Amentment 2").
+- The EAR code is upper-case hex except in one entry: ``03c2c2_2023-09-27_…``
+  (Occurrence Reporting, "file replacement September 2023", first seen in the
+  2026-11-30 copy) next to ``03C2C2`` for the other generations. Codes are
+  upper-cased on parse, so both land under ``03C2C2``.
 - ``date`` and the timestamp inside ``fileName`` can differ; ``date`` is used.
   The ``fileName`` time is ``HH.MM.SS`` in 295 of 296 entries and ``HH.MM`` in
   one (``D77B75_2018-11-20_18.51_…``, CS-ETSO Amendment 2); both are accepted.
@@ -70,7 +74,7 @@ DEFAULT_USER_AGENT = f"easa-erules/{__version__} (+https://github.com/mrSpringpe
 HISTORY_CACHE_DIRNAME = "_publication-history"
 
 _FILE_NAME = re.compile(
-    r"(?P<code>[0-9A-F]{6})_(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{2}\.\d{2}(?:\.\d{2})?)_(?P<slug>.+)\Z"
+    r"(?P<code>[0-9A-Fa-f]{6})_(?P<date>\d{4}-\d{2}-\d{2})_(?P<time>\d{2}\.\d{2}(?:\.\d{2})?)_(?P<slug>.+)\Z"
 )
 _MD5 = re.compile(r"[0-9a-f]{32}\Z")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
@@ -185,7 +189,9 @@ def _parse_file(file_el: etree._Element, domain_name: str, base_url: str) -> His
 
     return HistoryEntry(
         domain=domain_name,
-        ear_code=match.group("code"),
+        # Upper-cased: one generation of Occurrence Reporting is published as
+        # "03c2c2", the rest as "03C2C2" (2026-11-30 copy).
+        ear_code=match.group("code").upper(),
         file_name=file_name,
         ear_name=_required_text(file_el, "earName", where),
         generated_at=generated_at,

@@ -2,7 +2,10 @@
 
 Fixture: tests/fixtures/publication-history-subset.xml, a subset of
 https://www.easa.europa.eu/gcs/files/publication-history.xml retrieved
-2026-11-06 (full file SHA-256 59db70e0…732eb, 296 entries in 25 domains).
+2026-11-30 (full file SHA-256 db3c56a3…19118, 302 entries in 25 domains),
+rebuilt with scripts/make_history_fixture.py. The 2026-11-06 copy (59db70e0…732eb,
+296 entries) held the same elements for every code kept here except CEB6F1's
+2026-11-19 generation and the lower-case 03c2c2 entry.
 Expected values below are read from that file, not computed by the code.
 """
 
@@ -42,10 +45,10 @@ def _easa_sources() -> list[dict]:
 
 
 def test_fixture_entry_count(entries):
-    # 140 <file> elements kept by the subset script; counted here as lines that
+    # 170 <file> elements kept by scripts/make_history_fixture.py; counted here as lines that
     # are exactly "<file>", so the header comment's mention does not count.
     lines = FIXTURE.read_text(encoding="utf-8").splitlines()
-    assert len(entries) == sum(1 for line in lines if line.strip() == "<file>") == 140
+    assert len(entries) == sum(1 for line in lines if line.strip() == "<file>") == 170
 
 
 def test_cs_vla_amendment_1_xml_generation(entries):
@@ -71,6 +74,29 @@ def test_names_are_whitespace_normalised(entries):
     """95CADA is published once with a no-break space in its name and once without."""
     names = {e.ear_name for e in entries if e.ear_code == "95CADA"}
     assert names == {"Easy Access Rules for Continuing Airworthiness (Regulation (EU) No 1321/2014)"}
+
+
+def test_lower_case_ear_code_is_upper_cased(entries):
+    """Occurrence Reporting: one generation is published as 03c2c2, three as 03C2C2."""
+    occ = entries_for_codes(entries, ["03c2c2"])
+    assert [(e.ear_code, e.generated_at) for e in occ] == [
+        ("03C2C2", "2023-09-27T09:31:20Z"),
+        ("03C2C2", "2022-12-16T13:06:03Z"),
+        ("03C2C2", "2022-12-16T12:15:50Z"),
+        ("03C2C2", "2020-10-07T17:39:02Z"),
+    ]
+    assert occ[0].file_name.startswith("03c2c2_")
+
+
+def test_aircrew_october_2026_revision(entries):
+    """First seen in the 2026-11-30 copy; MD5 matches `md5sum` of the ZIP (checked 2026-11-30)."""
+    newest = entries_for_codes(entries, ["CEB6F1"])[0]
+    assert (newest.generated_at, newest.notes) == ("2026-11-19T11:02:00Z", "Revision from October 2026")
+    assert newest.domain == "Aircrew"
+    xmlzip = newest.link("xmlzip")
+    assert xmlzip is not None
+    assert xmlzip.md5 == "d66640091e22a2d0a4efa6cd9173f9d4"
+    assert newest.link("pdf") is not None
 
 
 def test_same_notes_on_several_generations_are_all_kept(entries):
@@ -195,7 +221,7 @@ def _client(body: bytes, status: int = 200) -> httpx.Client:
 def test_fetch_then_load_round_trip(tmp_path: Path):
     body = FIXTURE.read_bytes()
     fetched = fetch_publication_history(cache_root=tmp_path, client=_client(body))
-    assert len(fetched.entries) == 140
+    assert len(fetched.entries) == 170
     assert fetched.path.read_bytes() == body
 
     loaded = load_cached_publication_history(tmp_path)
@@ -213,7 +239,7 @@ def test_malformed_download_does_not_replace_the_cache(tmp_path: Path):
     with pytest.raises(PublicationHistoryFormatError):
         fetch_publication_history(cache_root=tmp_path, client=_client(b"<html/>"))
     loaded = load_cached_publication_history(tmp_path)
-    assert loaded is not None and len(loaded.entries) == 140
+    assert loaded is not None and len(loaded.entries) == 170
 
 
 def test_http_error_is_raised(tmp_path: Path):

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Subset of https://www.easa.europa.eu/gcs/files/publication-history.xml
-     retrieved 2026-11-06, full file SHA-256
-     59db70e07336dcf676c7bb446fad0495be1b46e65da723eb331f9df6c83732eb. Kept: every <file> whose EAR code is in
-     the built-in catalog, plus 95CADA (its earName varies by a no-break space).
-     Elements are copied unchanged; only the browser <script> stubs, other
-     domains and indentation differ. Source: (c) EASA, reproduced with
-     acknowledgement as permitted by the EAR re-use notice. -->
+     retrieved 2026-11-30, full file SHA-256
+     db3c56a3efa18a2212d62a2498128def67201da76dc5c0ff5e9286a9c5819118. Kept: every <file> whose EAR code is in
+     the built-in catalog, plus 03C2C2 (its code appears in lower case once).
+     Built by scripts/make_history_fixture.py. Elements are copied unchanged;
+     only the browser <script> stubs, other domains and indentation differ.
+     Source: (c) EASA, reproduced with acknowledgement as permitted by the
+     EAR re-use notice. -->
 <XML>
   <Title>EASA Easy Access Rules (EAR) Downloads</Title>
   <Domain>
@@ -262,7 +263,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>68</id>
+      <id>69</id>
       <fileName>313A4D_2025-11-27_11.38.35_EAR-for-Initial-Airworthiness-and-Environmental-Protection-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -273,7 +274,7 @@
       <notes>Revision from November 2025</notes>
     </file>
     <file>
-      <id>69</id>
+      <id>70</id>
       <fileName>313A4D_2024-07-01_21.19.12_EAR-for-Initial-Airworthiness-and-Environmental-Protection-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -284,7 +285,7 @@
       <notes>Revision from July 2024</notes>
     </file>
     <file>
-      <id>70</id>
+      <id>71</id>
       <fileName>450F3E_2023-03-31_01.34.07_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -294,7 +295,7 @@
       <notes>Revision from March 2023</notes>
     </file>
     <file>
-      <id>71</id>
+      <id>72</id>
       <fileName>450F3E_2023-03-30_19.20.51_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -304,7 +305,7 @@
       <notes>Revision from March 2023</notes>
     </file>
     <file>
-      <id>72</id>
+      <id>73</id>
       <fileName>450F3E_2022-10-21_14.10.30_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -314,7 +315,7 @@
       <notes>Revision from October 2022</notes>
     </file>
     <file>
-      <id>73</id>
+      <id>74</id>
       <fileName>450F3E_2022-10-21_12.32.43_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -324,7 +325,7 @@
       <notes>Revision from October 2022</notes>
     </file>
     <file>
-      <id>74</id>
+      <id>75</id>
       <fileName>450F3E_2022-05-19_11.07.33_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -334,7 +335,7 @@
       <notes>Revision from May 2022</notes>
     </file>
     <file>
-      <id>75</id>
+      <id>76</id>
       <fileName>450F3E_2021-10-04_13.13.30_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -344,7 +345,7 @@
       <notes>Revision from September 2021</notes>
     </file>
     <file>
-      <id>76</id>
+      <id>77</id>
       <fileName>450F3E_2021-03-19_12.10.59_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -354,7 +355,7 @@
       <notes>Revision from March 2021</notes>
     </file>
     <file>
-      <id>77</id>
+      <id>78</id>
       <fileName>450F3E_2020-11-05_16.12.55_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -364,7 +365,7 @@
       <notes>Revision from November 2020</notes>
     </file>
     <file>
-      <id>78</id>
+      <id>79</id>
       <fileName>450F3E_2020-06-19_16.03.51_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -374,7 +375,7 @@
       <notes>Revision from June 2020</notes>
     </file>
     <file>
-      <id>79</id>
+      <id>80</id>
       <fileName>450F3E_2019-12-13_12.00.40_EAR-for-Airworthiness-and-Environmental-Certification-Regulation-EU-No-748-2012</fileName>
       <earName>Easy Access Rules for Initial Airworthiness and Environmental Protection (Regulation (EU) No 748/2012)</earName>
       <links>
@@ -384,7 +385,7 @@
       <notes>Revision from December 2019</notes>
     </file>
     <file>
-      <id>80</id>
+      <id>81</id>
       <fileName>E2E5CC_2026-06-29_08.01.05_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -394,7 +395,7 @@
       <notes>Amendment 27</notes>
     </file>
     <file>
-      <id>81</id>
+      <id>82</id>
       <fileName>E2E5CC_2023-01-24_16.20.40_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -404,7 +405,7 @@
       <notes>Amendment 17</notes>
     </file>
     <file>
-      <id>82</id>
+      <id>83</id>
       <fileName>E2E5CC_2023-01-18_15.32.45_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -414,7 +415,7 @@
       <notes>Amendment 27</notes>
     </file>
     <file>
-      <id>83</id>
+      <id>84</id>
       <fileName>E2E5CC_2023-01-18_14.51.39_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -424,7 +425,7 @@
       <notes>Amendment 26</notes>
     </file>
     <file>
-      <id>84</id>
+      <id>85</id>
       <fileName>E2E5CC_2023-01-18_12.25.55_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -434,7 +435,7 @@
       <notes>Amendment 25</notes>
     </file>
     <file>
-      <id>85</id>
+      <id>86</id>
       <fileName>E2E5CC_2023-01-18_01.27.44_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -444,7 +445,7 @@
       <notes>Amendment 24</notes>
     </file>
     <file>
-      <id>86</id>
+      <id>87</id>
       <fileName>E2E5CC_2023-01-18_00.26.57_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -454,7 +455,7 @@
       <notes>Amendment 23</notes>
     </file>
     <file>
-      <id>87</id>
+      <id>88</id>
       <fileName>E2E5CC_2023-01-17_23.56.31_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -464,7 +465,7 @@
       <notes>Amendment 22</notes>
     </file>
     <file>
-      <id>88</id>
+      <id>89</id>
       <fileName>E2E5CC_2023-01-17_18.19.35_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -474,7 +475,7 @@
       <notes>Amendment 21</notes>
     </file>
     <file>
-      <id>89</id>
+      <id>90</id>
       <fileName>E2E5CC_2023-01-17_17.40.55_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -484,7 +485,7 @@
       <notes>Amendment 20</notes>
     </file>
     <file>
-      <id>90</id>
+      <id>91</id>
       <fileName>E2E5CC_2023-01-16_18.51.27_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -494,7 +495,7 @@
       <notes>Amendment 19</notes>
     </file>
     <file>
-      <id>91</id>
+      <id>92</id>
       <fileName>E2E5CC_2023-01-16_09.51.14_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -504,7 +505,7 @@
       <notes>Amendment 18</notes>
     </file>
     <file>
-      <id>92</id>
+      <id>93</id>
       <fileName>E2E5CC_2023-01-15_19.06.07_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -514,7 +515,7 @@
       <notes>Amendment 16</notes>
     </file>
     <file>
-      <id>93</id>
+      <id>94</id>
       <fileName>E2E5CC_2023-01-15_18.10.45_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -524,7 +525,7 @@
       <notes>Amendment 15</notes>
     </file>
     <file>
-      <id>94</id>
+      <id>95</id>
       <fileName>E2E5CC_2023-01-15_15.34.35_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -534,7 +535,7 @@
       <notes>Amendment 14</notes>
     </file>
     <file>
-      <id>95</id>
+      <id>96</id>
       <fileName>E2E5CC_2023-01-15_12.48.32_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -544,7 +545,7 @@
       <notes>Amendment 13</notes>
     </file>
     <file>
-      <id>96</id>
+      <id>97</id>
       <fileName>E2E5CC_2023-01-15_12.21.14_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -554,7 +555,7 @@
       <notes>Amendment 12</notes>
     </file>
     <file>
-      <id>97</id>
+      <id>98</id>
       <fileName>E2E5CC_2023-01-15_01.36.38_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -564,7 +565,7 @@
       <notes>Amendment 11</notes>
     </file>
     <file>
-      <id>98</id>
+      <id>99</id>
       <fileName>E2E5CC_2023-01-15_01.09.16_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -574,7 +575,7 @@
       <notes>Amendment 10</notes>
     </file>
     <file>
-      <id>99</id>
+      <id>100</id>
       <fileName>E2E5CC_2023-01-14_01.58.21_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -584,7 +585,7 @@
       <notes>Amendment 9</notes>
     </file>
     <file>
-      <id>100</id>
+      <id>101</id>
       <fileName>E2E5CC_2023-01-13_11.48.40_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -594,7 +595,7 @@
       <notes>Amendment 8</notes>
     </file>
     <file>
-      <id>101</id>
+      <id>102</id>
       <fileName>E2E5CC_2023-01-13_10.14.24_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -604,7 +605,7 @@
       <notes>Amendment 7</notes>
     </file>
     <file>
-      <id>102</id>
+      <id>103</id>
       <fileName>E2E5CC_2023-01-13_09.18.34_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -614,7 +615,7 @@
       <notes>Amendment 6</notes>
     </file>
     <file>
-      <id>103</id>
+      <id>104</id>
       <fileName>E2E5CC_2023-01-12_18.34.53_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -624,7 +625,7 @@
       <notes>Amendment 5</notes>
     </file>
     <file>
-      <id>104</id>
+      <id>105</id>
       <fileName>E2E5CC_2023-01-12_17.51.41_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -634,7 +635,7 @@
       <notes>Amendment 4</notes>
     </file>
     <file>
-      <id>105</id>
+      <id>106</id>
       <fileName>E2E5CC_2023-01-12_17.28.16_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -644,7 +645,7 @@
       <notes>Amendment 3</notes>
     </file>
     <file>
-      <id>106</id>
+      <id>107</id>
       <fileName>E2E5CC_2023-01-12_17.08.16_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -654,7 +655,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>107</id>
+      <id>108</id>
       <fileName>E2E5CC_2023-01-12_16.45.37_EAR-for-Large-Aeroplanes-CS-25</fileName>
       <earName>Easy Access Rules for Large Aeroplanes (CS-25)</earName>
       <links>
@@ -664,7 +665,7 @@
       <notes>Amentment 2</notes>
     </file>
     <file>
-      <id>108</id>
+      <id>109</id>
       <fileName>7643C9_2026-03-20_09.58.22_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -675,7 +676,7 @@
       <notes>Amendment 12</notes>
     </file>
     <file>
-      <id>109</id>
+      <id>110</id>
       <fileName>7643C9_2023-12-18_12.27.24_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -685,7 +686,7 @@
       <notes>Amendment 11</notes>
     </file>
     <file>
-      <id>110</id>
+      <id>111</id>
       <fileName>7643C9_2023-12-06_13.29.28_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -695,7 +696,7 @@
       <notes>Amendment 11</notes>
     </file>
     <file>
-      <id>111</id>
+      <id>112</id>
       <fileName>7643C9_2022-12-20_13.42.48_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -705,7 +706,7 @@
       <notes>Amendment 10</notes>
     </file>
     <file>
-      <id>112</id>
+      <id>113</id>
       <fileName>7643C9_2022-12-20_09.37.06_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -715,7 +716,7 @@
       <notes>Amendment 9</notes>
     </file>
     <file>
-      <id>113</id>
+      <id>114</id>
       <fileName>7643C9_2022-12-20_00.13.28_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -725,7 +726,7 @@
       <notes>Amendment 8</notes>
     </file>
     <file>
-      <id>114</id>
+      <id>115</id>
       <fileName>7643C9_2022-12-19_22.58.24_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -735,7 +736,7 @@
       <notes>Amendment 7</notes>
     </file>
     <file>
-      <id>115</id>
+      <id>116</id>
       <fileName>7643C9_2022-12-19_01.12.09_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -745,7 +746,7 @@
       <notes>Amendment 10</notes>
     </file>
     <file>
-      <id>116</id>
+      <id>117</id>
       <fileName>7643C9_2019-06-27_17.03.29_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -755,7 +756,7 @@
       <notes>Amendment 6</notes>
     </file>
     <file>
-      <id>117</id>
+      <id>118</id>
       <fileName>7643C9_2019-06-27_12.08.50_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -765,7 +766,7 @@
       <notes>Amendment 5</notes>
     </file>
     <file>
-      <id>118</id>
+      <id>119</id>
       <fileName>7643C9_2018-06-07_11.11.26_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -775,7 +776,7 @@
       <notes>Amendment 4</notes>
     </file>
     <file>
-      <id>119</id>
+      <id>120</id>
       <fileName>7643C9_2018-06-07_11.04.54_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -785,7 +786,7 @@
       <notes>Amendment 3</notes>
     </file>
     <file>
-      <id>120</id>
+      <id>121</id>
       <fileName>7643C9_2018-06-06_09.13.19_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -795,7 +796,7 @@
       <notes>Amendment 2</notes>
     </file>
     <file>
-      <id>121</id>
+      <id>122</id>
       <fileName>7643C9_2018-06-05_14.12.48_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -805,7 +806,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>122</id>
+      <id>123</id>
       <fileName>7643C9_2018-06-05_14.00.49_EAR-for-Large-Rotorcraft-CS-29</fileName>
       <earName>Easy Access Rules for Large Rotorcraft (CS-29)</earName>
       <links>
@@ -815,7 +816,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>123</id>
+      <id>124</id>
       <fileName>C48309_2026-05-06_10.53.23_EAR-for-Light-Sport-Aeroplanes-CS-LSA</fileName>
       <earName>Easy Access Rules for Light Sport Aeroplanes (CS-LSA)</earName>
       <links>
@@ -825,7 +826,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>124</id>
+      <id>125</id>
       <fileName>C48309_2018-11-12_17.00.34_EAR-for-Light-Sport-Aeroplanes-CS-LSA</fileName>
       <earName>Easy Access Rules for Light Sport Aeroplanes (CS-LSA)</earName>
       <links>
@@ -835,7 +836,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>125</id>
+      <id>126</id>
       <fileName>C48309_2018-11-12_16.47.17_EAR-for-Light-Sport-Aeroplanes-CS-LSA</fileName>
       <earName>Easy Access Rules for Light Sport Aeroplanes (CS-LSA)</earName>
       <links>
@@ -845,7 +846,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>131</id>
+      <id>133</id>
       <fileName>5E178D_2026-05-13_19.03.46_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -856,7 +857,7 @@
       <notes>CS Amendment 6, AMC/GM Issue 5</notes>
     </file>
     <file>
-      <id>132</id>
+      <id>134</id>
       <fileName>5E178D_2023-12-05_09.30.29_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -866,7 +867,7 @@
       <notes>CS Amendment 6, AMC/GM Issue 4</notes>
     </file>
     <file>
-      <id>133</id>
+      <id>135</id>
       <fileName>5E178D_2023-12-04_11.06.02_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -876,7 +877,7 @@
       <notes>CS Amendment 6, AMC/GM Issue 4</notes>
     </file>
     <file>
-      <id>134</id>
+      <id>136</id>
       <fileName>5E178D_2023-06-27_00.54.08_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -886,7 +887,7 @@
       <notes>CS Amendment 5, AMC/GM Issue 3</notes>
     </file>
     <file>
-      <id>135</id>
+      <id>137</id>
       <fileName>5E178D_2023-06-15_15.24.49_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -896,7 +897,7 @@
       <notes>CS Amendment 5, AMC/GM Issue 3</notes>
     </file>
     <file>
-      <id>136</id>
+      <id>138</id>
       <fileName>5E178D_2019-11-13_11.31.26_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -906,7 +907,7 @@
       <notes>CS Amendment 5, AMC/GM Issue 2</notes>
     </file>
     <file>
-      <id>137</id>
+      <id>139</id>
       <fileName>5E178D_2018-06-07_11.55.48_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -916,7 +917,7 @@
       <notes>Amendment 5</notes>
     </file>
     <file>
-      <id>138</id>
+      <id>140</id>
       <fileName>5E178D_2018-06-07_09.42.59_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -926,7 +927,7 @@
       <notes>Amendment 4</notes>
     </file>
     <file>
-      <id>139</id>
+      <id>141</id>
       <fileName>5E178D_2018-06-07_09.39.18_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -936,7 +937,7 @@
       <notes>Amendment 3</notes>
     </file>
     <file>
-      <id>140</id>
+      <id>142</id>
       <fileName>5E178D_2018-06-07_09.34.42_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -946,7 +947,7 @@
       <notes>Amendment 2</notes>
     </file>
     <file>
-      <id>141</id>
+      <id>143</id>
       <fileName>5E178D_2018-06-05_12.03.51_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -956,7 +957,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>142</id>
+      <id>144</id>
       <fileName>5E178D_2018-06-05_11.56.36_EAR-for-Normal-Category-Aeroplanes-CS-23</fileName>
       <earName>Easy Access Rules for Normal-Category Aeroplanes (CS-23)</earName>
       <links>
@@ -966,7 +967,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>146</id>
+      <id>148</id>
       <fileName>DF6049_2018-11-14_16.15.40_EAR-for-Propellers-CS-P</fileName>
       <earName>Easy Access Rules for Propellers (CS-P)</earName>
       <links>
@@ -976,7 +977,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>147</id>
+      <id>149</id>
       <fileName>DF6049_2018-11-14_15.59.34_EAR-for-Propellers-CS-P</fileName>
       <earName>Easy Access Rules for Propellers (CS-P)</earName>
       <links>
@@ -986,7 +987,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>148</id>
+      <id>150</id>
       <fileName>E209A5_2026-06-29_07.43.40_EAR-for-Sailplanes-and-Powered-Sailplanes-CS-22</fileName>
       <earName>Easy Access Rules for Sailplanes and Powered Sailplanes (CS-22)</earName>
       <links>
@@ -996,7 +997,7 @@
       <notes>Amendment 2</notes>
     </file>
     <file>
-      <id>149</id>
+      <id>151</id>
       <fileName>E209A5_2018-06-05_11.50.46_EAR-for-Sailplanes-and-Powered-Sailplanes-CS-22</fileName>
       <earName>Easy Access Rules for Sailplanes and Powered Sailplanes (CS-22)</earName>
       <links>
@@ -1006,7 +1007,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>150</id>
+      <id>152</id>
       <fileName>E209A5_2018-06-05_11.47.33_EAR-for-Sailplanes-and-Powered-Sailplanes-CS-22</fileName>
       <earName>Easy Access Rules for Sailplanes and Powered Sailplanes (CS-22)</earName>
       <links>
@@ -1016,7 +1017,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>153</id>
+      <id>156</id>
       <fileName>8A2DAF_2023-02-27_18.39.51_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1026,7 +1027,7 @@
       <notes>Amendment 9</notes>
     </file>
     <file>
-      <id>154</id>
+      <id>157</id>
       <fileName>8A2DAF_2023-02-27_17.53.49_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1036,7 +1037,7 @@
       <notes>Amendment 8</notes>
     </file>
     <file>
-      <id>155</id>
+      <id>158</id>
       <fileName>8A2DAF_2023-02-27_17.40.46_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1046,7 +1047,7 @@
       <notes>Amendment 7</notes>
     </file>
     <file>
-      <id>156</id>
+      <id>159</id>
       <fileName>8A2DAF_2023-02-27_17.29.09_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1056,7 +1057,7 @@
       <notes>Amendment 10</notes>
     </file>
     <file>
-      <id>157</id>
+      <id>160</id>
       <fileName>8A2DAF_2023-02-23_16.55.56_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1066,7 +1067,7 @@
       <notes>Amendment 10</notes>
     </file>
     <file>
-      <id>158</id>
+      <id>161</id>
       <fileName>8A2DAF_2023-02-01_18.44.40_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1076,7 +1077,7 @@
       <notes>Amendment 9</notes>
     </file>
     <file>
-      <id>159</id>
+      <id>162</id>
       <fileName>8A2DAF_2019-06-27_15.39.50_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1086,7 +1087,7 @@
       <notes>Amendment 6</notes>
     </file>
     <file>
-      <id>160</id>
+      <id>163</id>
       <fileName>8A2DAF_2019-06-27_14.26.08_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1096,7 +1097,7 @@
       <notes>Amendment 5</notes>
     </file>
     <file>
-      <id>161</id>
+      <id>164</id>
       <fileName>8A2DAF_2018-06-05_12.56.20_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1106,7 +1107,7 @@
       <notes>Amendment 2</notes>
     </file>
     <file>
-      <id>162</id>
+      <id>165</id>
       <fileName>8A2DAF_2018-06-05_12.51.14_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1116,7 +1117,7 @@
       <notes>Amendment 3</notes>
     </file>
     <file>
-      <id>163</id>
+      <id>166</id>
       <fileName>8A2DAF_2018-06-05_12.46.09_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1126,7 +1127,7 @@
       <notes>Amendment 4</notes>
     </file>
     <file>
-      <id>164</id>
+      <id>167</id>
       <fileName>8A2DAF_2018-06-05_12.26.11_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1136,7 +1137,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>165</id>
+      <id>168</id>
       <fileName>8A2DAF_2018-06-05_12.17.19_EAR-for-Small-Rotorcraft-CS-27</fileName>
       <earName>Easy Access Rules for Small Rotorcraft (CS-27)</earName>
       <links>
@@ -1146,7 +1147,7 @@
       <notes>Initial issue</notes>
     </file>
     <file>
-      <id>168</id>
+      <id>171</id>
       <fileName>FE9752_2022-06-28_07.52.05_EAR-for-Very-Light-Aeroplanes-CS-VLA</fileName>
       <earName>Easy Access Rules for Very Light Aeroplanes (CS-VLA)</earName>
       <links>
@@ -1156,7 +1157,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>169</id>
+      <id>172</id>
       <fileName>FE9752_2018-11-14_16.32.33_EAR-for-Very-Light-Aeroplanes-CS-VLA</fileName>
       <earName>Easy Access Rules for Very Light Aeroplanes (CS-VLA)</earName>
       <links>
@@ -1166,7 +1167,7 @@
       <notes>Amendment 1</notes>
     </file>
     <file>
-      <id>170</id>
+      <id>173</id>
       <fileName>FE9752_2018-11-14_16.25.58_EAR-for-Very-Light-Aeroplanes-CS-VLA</fileName>
       <earName>Easy Access Rules for Very Light Aeroplanes (CS-VLA)</earName>
       <links>
@@ -1299,6 +1300,321 @@
       </links>
       <date>2017-06-13T11:08:44Z</date>
       <notes>Revision from June 2017</notes>
+    </file>
+  </Domain>
+  <Domain>
+    <Name>Aircrew</Name>
+    <file>
+      <id>2</id>
+      <fileName>CEB6F1_2026-11-24_12.02.45_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="cbf2fa8c38b81158a55dbaf614b02f02">/en/gcs/files/CEB6F1_2026-11-24_12.02.45_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+        <link type="xmlzip" md5="d66640091e22a2d0a4efa6cd9173f9d4">/en/gcs/files/CEB6F1_2026-11-24_12.02.45_EAR-for-Aircrew-Regulation-EU-No-1178-2011.zip</link>
+      </links>
+      <date>2026-11-19T11:02:00Z</date>
+      <notes>Revision from October 2026</notes>
+    </file>
+    <file>
+      <id>3</id>
+      <fileName>CEB6F1_2025-11-25_18.35.47_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="fc6cd320b1fd29108486e7e58ed50969">/en/gcs/files/CEB6F1_2025-11-25_18.35.47_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+        <link type="xmlzip" md5="bedb95e903fbff0604810139b00dfaf3">/en/gcs/files/CEB6F1_2025-11-25_18.35.47_EAR-for-Aircrew-Regulation-EU-No-1178-2011.zip</link>
+      </links>
+      <date>2025-11-25T18:35:47Z</date>
+      <notes>Revision from November 2025</notes>
+    </file>
+    <file>
+      <id>4</id>
+      <fileName>CEB6F1_2024-12-08_23.00.04_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="216037e5b7c4bbd42e8d6dcb3f81059d">/en/gcs/files/CEB6F1_2024-12-08_23.00.04_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+        <link type="xmlzip" md5="e413ac9c4f24f071f7f5fae731e886e0">/en/gcs/files/CEB6F1_2024-12-08_23.00.04_EAR-for-Aircrew-Regulation-EU-No-1178-2011.zip</link>
+      </links>
+      <date>2024-12-08T23:00:04Z</date>
+      <notes>Revision from December 2024</notes>
+    </file>
+    <file>
+      <id>5</id>
+      <fileName>CEB6F1_2023-08-31_12.32.27_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="xmlzip" md5="3d7ed7ae5d0ce79855c56bf0d44f0030">/en/gcs/files/CEB6F1_2023-08-31_12.32.27_EAR-for-Aircrew-Regulation-EU-No-1178-2011.zip</link>
+      </links>
+      <date>2023-08-31T12:32:27Z</date>
+      <notes>Revision from August 2023</notes>
+    </file>
+    <file>
+      <id>6</id>
+      <fileName>CEB6F1_2023-08-23_16.14.21_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="343c973fbd163480ff9705a303da8f81">/en/gcs/files/CEB6F1_2023-08-23_16.14.21_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2023-08-23T16:14:21Z</date>
+      <notes>Revision from August 2023</notes>
+    </file>
+    <file>
+      <id>7</id>
+      <fileName>CEB6F1_2022-03-07_10.29.34_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="656b63cf2c44eecab26046f578f6c8e1">/en/gcs/files/CEB6F1_2022-03-07_10.29.34_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2022-03-07T10:29:34Z</date>
+      <notes>Revision from February 2022</notes>
+    </file>
+    <file>
+      <id>8</id>
+      <fileName>CEB6F1_2021-12-14_14.26.07_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="ea89af96f053073bd17fba36beec8c0f">/en/gcs/files/CEB6F1_2021-12-14_14.26.07_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2021-12-14T14:26:07Z</date>
+      <notes>Revision from December 2021</notes>
+    </file>
+    <file>
+      <id>9</id>
+      <fileName>CEB6F1_2021-05-04_12.32.29_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="41f4c836bab8a178a9c1c1984a8c7d8a">/en/gcs/files/CEB6F1_2021-05-04_12.32.29_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2021-05-04T12:32:29Z</date>
+      <notes>Revision from May 2021</notes>
+    </file>
+    <file>
+      <id>10</id>
+      <fileName>CEB6F1_2020-06-15_08.28.30_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="d99da0a6b8dd12be6767d4f96a88680c">/en/gcs/files/CEB6F1_2020-06-15_08.28.30_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2020-06-15T08:28:30Z</date>
+      <notes>Revision from June 2020</notes>
+    </file>
+    <file>
+      <id>11</id>
+      <fileName>CEB6F1_2019-05-21_18.05.07_EAR-for-Aircrew-Regulation-EU-No-1178-2011</fileName>
+      <earName>Easy Access Rules for Aircrew (Regulation (EU) No 1178/2011)</earName>
+      <links>
+        <link type="pdf" md5="e5e520372e648b394fcb25eebf9ead6d">/en/gcs/files/CEB6F1_2019-05-21_18.05.07_EAR-for-Aircrew-Regulation-EU-No-1178-2011.pdf</link>
+      </links>
+      <date>2019-05-21T18:05:07Z</date>
+      <notes>Revision from May 2019</notes>
+    </file>
+  </Domain>
+  <Domain>
+    <Name>Air Operations</Name>
+    <file>
+      <id>1</id>
+      <fileName>4E4220_2026-03-27_19.46.27_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="4034061d4e0cb84e68a2b409a5fe1049">/en/gcs/files/4E4220_2026-03-27_19.46.27_EAR-for-Air-Operations.pdf</link>
+        <link type="xmlzip" md5="273099ec3b7410d566e5ec59724f5c1d">/en/gcs/files/4E4220_2026-03-27_19.46.27_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2026-03-27T13:33:13Z</date>
+      <notes>Revision 24 from March 2026</notes>
+    </file>
+    <file>
+      <id>2</id>
+      <fileName>4E4220_2025-12-18_09.51.17_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="9dd94852209eb93cf2b6b63aeda53c1b">/en/gcs/files/4E4220_2025-12-18_09.51.17_EAR-for-Air-Operations.pdf</link>
+        <link type="xmlzip" md5="c5a374c1ce042b7f1a818e66b693d0f6">/en/gcs/files/4E4220_2025-12-18_09.51.17_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2025-12-18T12:22:37Z</date>
+      <notes>Revision 23 from December 2025</notes>
+    </file>
+    <file>
+      <id>3</id>
+      <fileName>4E4220_2025-02-13_18.30.12_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="482cbc8afd085b367d8f187138c90a04">/en/gcs/files/4E4220_2025-02-13_18.30.12_EAR-for-Air-Operations.pdf</link>
+        <link type="xmlzip" md5="53638c88be70be4907ad3fc7ac0b800b">/en/gcs/files/4E4220_2025-02-13_18.30.12_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2025-02-13T18:30:12Z</date>
+      <notes>Revision 22 from February 2025</notes>
+    </file>
+    <file>
+      <id>4</id>
+      <fileName>4E4220_2023-09-29_10.56.28_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="e679d81ba32f5f754243c727a3e34a75">/en/gcs/files/4E4220_2023-09-29_10.56.28_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2023-09-29T10:56:28Z</date>
+      <notes>Revision 21 from September 2023</notes>
+    </file>
+    <file>
+      <id>5</id>
+      <fileName>4E4220_2023-09-29_10.44.39_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="xmlzip" md5="e51b95b33129cfcb1e27c6f8b641ec12">/en/gcs/files/4E4220_2023-09-29_10.44.39_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2023-09-29T10:44:39Z</date>
+      <notes>Revision 21 from September 2023</notes>
+    </file>
+    <file>
+      <id>6</id>
+      <fileName>4E4220_2023-06-27_12.49.04_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="d981bd0853b8d70177ea427032b9ac48">/en/gcs/files/4E4220_2023-06-27_12.49.04_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2023-06-27T12:49:04Z</date>
+      <notes>Revision 20 from June 2023</notes>
+    </file>
+    <file>
+      <id>7</id>
+      <fileName>4E4220_2023-06-27_12.01.11_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="xmlzip" md5="26aa0c94666c4b999b4810543bc52a63">/en/gcs/files/4E4220_2023-06-27_12.01.11_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2023-06-27T12:01:11Z</date>
+      <notes>Revision 20 from June 2023</notes>
+    </file>
+    <file>
+      <id>8</id>
+      <fileName>4E4220_2022-12-20_09.15.16_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="xmlzip" md5="110c7e052a916767b29e7919661a11f0">/en/gcs/files/4E4220_2022-12-20_09.15.16_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2022-12-20T09:15:16Z</date>
+      <notes>Revision 19 from November 2022 (Correction from December 2022)</notes>
+    </file>
+    <file>
+      <id>9</id>
+      <fileName>4E4220_2022-12-19_17.15.43_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="23aee6fcdd78fcf2c84b56568759bd87">/en/gcs/files/4E4220_2022-12-19_17.15.43_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2022-12-19T17:15:43Z</date>
+      <notes>Revision 19 from November 2022 (Correction from December 2022)</notes>
+    </file>
+    <file>
+      <id>10</id>
+      <fileName>4E4220_2022-11-16_10.14.37_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="2571384a30cf3954f4ce8a268f3adecb">/en/gcs/files/4E4220_2022-11-16_10.14.37_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2022-11-16T10:14:37Z</date>
+      <notes>Revision 19 from November 2022</notes>
+    </file>
+    <file>
+      <id>11</id>
+      <fileName>4E4220_2022-11-16_09.59.13_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="xmlzip" md5="4770d941bb3ed6c75afaf502065184a1">/en/gcs/files/4E4220_2022-11-16_09.59.13_EAR-for-Air-Operations.zip</link>
+      </links>
+      <date>2022-11-16T09:59:13Z</date>
+      <notes>Revision 19 from November 2022</notes>
+    </file>
+    <file>
+      <id>12</id>
+      <fileName>4E4220_2022-05-12_15.40.07_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="e7ce0e9b8974d2a57839dacf14447958">/en/gcs/files/4E4220_2022-05-12_15.40.07_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2022-05-12T15:40:07Z</date>
+      <notes>Revision 18 from May 2022</notes>
+    </file>
+    <file>
+      <id>13</id>
+      <fileName>4E4220_2022-03-03_13.40.00_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="f83cdfe9fc507d324f998f08e1e4e912">/en/gcs/files/4E4220_2022-03-03_13.40.00_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2022-03-03T13:40:00Z</date>
+      <notes>Revision 17 from February 2022</notes>
+    </file>
+    <file>
+      <id>14</id>
+      <fileName>4E4220_2021-12-17_08.15.23_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="39a26176921a00936cdd71f6f70fa973">/en/gcs/files/4E4220_2021-12-17_08.15.23_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2021-12-17T08:15:23Z</date>
+      <notes>Revision 16 from December 2021</notes>
+    </file>
+    <file>
+      <id>15</id>
+      <fileName>4E4220_2021-07-05_12.07.31_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="b0ac0399536d34ecb6cfd374e011713d">/en/gcs/files/4E4220_2021-07-05_12.07.31_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2021-07-05T12:07:31Z</date>
+      <notes>Revision from July 2021</notes>
+    </file>
+    <file>
+      <id>16</id>
+      <fileName>4E4220_2019-10-07_11.23.05_EAR-for-Air-Operations</fileName>
+      <earName>Easy Access Rules for Air Operations (Regulation (EU) No 965/2012)</earName>
+      <links>
+        <link type="pdf" md5="e60703c1da45f11939cf44914b41eb5d">/en/gcs/files/4E4220_2019-10-07_11.23.05_EAR-for-Air-Operations.pdf</link>
+      </links>
+      <date>2019-10-07T11:23:05Z</date>
+      <notes>Revision from October 2019</notes>
+    </file>
+  </Domain>
+  <Domain>
+    <Name>Occurrence Reporting</Name>
+    <file>
+      <id>1</id>
+      <fileName>03c2c2_2023-09-27_09.31.20_ear-for-occurrence-reporting-regulation-eu-no-376-2014</fileName>
+      <earName>Easy Access Rules for Occurrence Reporting (Regulation (EU) No 376/2014)</earName>
+      <links>
+        <link type="xmlzip" md5="b49170d56b63ef8b747ccfcd78e66dfb">/en/gcs/files/03c2c2_2023-09-27_09.31.20_ear-for-occurrence-reporting-regulation-eu-no-376-2014.zip</link>
+      </links>
+      <date>2023-09-27T09:31:20Z</date>
+      <notes>Revision from December 2022 (file replacement September 2023)</notes>
+    </file>
+    <file>
+      <id>2</id>
+      <fileName>03C2C2_2022-12-16_13.06.03_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014</fileName>
+      <earName>Easy Access Rules for Occurrence Reporting (Regulation (EU) No 376/2014)</earName>
+      <links>
+        <link type="pdf" md5="0eb8540c8da41ca87213d91d4ce88607">/en/gcs/files/03C2C2_2022-12-16_13.06.03_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014.pdf</link>
+      </links>
+      <date>2022-12-16T13:06:03Z</date>
+      <notes>Revision from December 2022</notes>
+    </file>
+    <file>
+      <id>3</id>
+      <fileName>03C2C2_2022-12-16_12.15.50_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014</fileName>
+      <earName>Easy Access Rules for Occurrence Reporting (Regulation (EU) No 376/2014)</earName>
+      <links>
+        <link type="xmlzip" md5="216ac0442e46906a505e726744aaa9c1">/en/gcs/files/03C2C2_2022-12-16_12.15.50_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014.zip</link>
+      </links>
+      <date>2022-12-16T12:15:50Z</date>
+      <notes>Revision from December 2022</notes>
+    </file>
+    <file>
+      <id>4</id>
+      <fileName>03C2C2_2020-10-07_17.39.02_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014</fileName>
+      <earName>Easy Access Rules for Occurrence Reporting (Regulation (EU) No 376/2014)</earName>
+      <links>
+        <link type="pdf" md5="0b35650ef12c65ed3e170ce7ba18e978">/en/gcs/files/03C2C2_2020-10-07_17.39.02_EAR-for-Occurrence-Reporting-Regulation-EU-No-376-2014.pdf</link>
+      </links>
+      <date>2020-10-07T17:39:02Z</date>
+      <notes>Revision from October 2020</notes>
     </file>
   </Domain>
   <Domain>

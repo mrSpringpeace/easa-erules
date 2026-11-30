@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Catalog: `continuing-airworthiness` (Reg. 1321/2014, Part-M/145/66/CAMO,
+  code `95CADA`), `air-ops` (Reg. 965/2012, `4E4220`) and `aircrew`
+  (Reg. 1178/2011, `CEB6F1`; the October 2026 revision EASA published on
+  2026-11-19).
+- `scripts/make_history_fixture.py` rebuilds the committed subset of
+  `publication-history.xml` from a downloaded copy.
+
+### Fixed
+
+- `publication-history.xml` failed to parse from late November 2026: EASA
+  back-filled an Occurrence Reporting generation whose code is lower case
+  (`03c2c2_2023-09-27_…`). The resolver fell back to the landing page for
+  every document, losing the version list and the MD5 check. EAR codes are
+  now matched case-insensitively and stored upper-case.
+
+### Changed
+
+- Test fixture refreshed from the 2026-11-30 copy (302 entries; 170 kept).
+
 ## [0.4.0] - 2026-11-06
 
 ### Added
