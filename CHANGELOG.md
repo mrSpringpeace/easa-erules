@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
 ### Added
 
 - Catalog: `continuing-airworthiness` (Reg. 1321/2014, Part-M/145/66/CAMO,
@@ -24,6 +26,9 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Test fixture refreshed from the 2026-11-30 copy (302 entries; 170 kept).
+- GitHub Actions moved to their Node.js 24 majors: `actions/checkout@v7`,
+  `actions/setup-python@v7`, `actions/upload-artifact@v7`,
+  `actions/download-artifact@v8` (Node.js 20 is deprecated on the runners).
 
 ## [0.4.0] - 2026-11-06
 
