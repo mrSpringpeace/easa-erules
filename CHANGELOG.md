@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- MCP server instructions: find a designation with `query_regulation` instead
+  of guessing it, and when the text cannot be obtained, report the status and
+  do not fill in requirements from memory. Seen in a Claude Code test where
+  the fetch was blocked and the agent answered from recall.
+- CI installs the `[mcp]` extra, so `tests/test_mcp_server.py` runs instead of
+  being skipped.
+- Agent cookbook: full MCP tool list, `claude mcp add` registration and the
+  two-tool path (`query_regulation` → `extract_rule`).
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

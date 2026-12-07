@@ -183,7 +183,33 @@ pip install "easa-erules[mcp]"
 easa-erules-mcp        # stdio transport
 ```
 
-Tools: `list_regulations`, `regulation_info`, `extract_rule`,
-`query_regulation`, `rule_references`, `fetch_regulation`. They return the same
-envelopes as the CLI, including `status` and `source` — a typed failure comes
-back as a payload, not a transport error.
+Register it in Claude Code:
+
+```bash
+claude mcp add easa-erules -- easa-erules-mcp
+```
+
+Tools: `list_regulations`, `regulation_info`, `list_cached_versions`,
+`list_remote_versions`, `check_regulation_version`, `fetch_regulation`,
+`document_outline`, `query_regulation`, `extract_rule`, `get_rule_context`,
+`rule_references`, `get_asset`. They return the same envelopes as the CLI,
+including `status` and `source`. A typed failure comes back as a payload, not
+as a transport error.
+
+For a normal question only two of them are needed: `query_regulation` to find
+the designation, then `extract_rule` to get the verbatim text. Pass
+`fetch: true` if the publication is not cached yet. Expected call sequence
+(checked in Claude Code, headless `claude -p`, against the local fixture
+`tests/fixtures/cs-vla-sample.xml` instead of `cs-vla`):
+
+```text
+Q: What does CS-VLA say about the factor of safety?
+-> query_regulation {"regulation": "cs-vla", "query": "factor of safety"}   status: ok
+-> extract_rule     {"regulation": "cs-vla", "rule": "CS-VLA.303"}          status: ok
+A: CS-VLA.303: "A factor of safety of 1.5 must be applied to all limit loads
+   unless otherwise specified." (+ amendment from the source block)
+```
+
+When the publication cannot be fetched, the agent gets `fetch_failed` or
+`not_cached` and should say so. The server instructions forbid filling the gap
+from memory.

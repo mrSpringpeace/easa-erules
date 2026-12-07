@@ -59,6 +59,8 @@ def test_instructions_carry_the_scope_guardrail(server: Any):
     assert "NOT a source for the FAA certification basis" in text
     assert "is NOT evidence that a requirement does not exist" in text
     assert "amendment" in text
+    assert "Do not guess paragraph numbers from memory" in text
+    assert "Do not fill in requirement text" in text
 
 
 def test_extract_matches_the_library_result(server: Any):

@@ -38,7 +38,12 @@ it is NOT evidence that a requirement does not exist. Never quote a requirement
 without the `designation` and `amendment` from the `source` block.
 
 Prefer `query`, `extract` and `refs` over pulling a whole regulation into
-context.
+context. Find a designation with `query_regulation` first. Do not guess
+paragraph numbers from memory.
+
+If the text could not be obtained (`not_cached`, `fetch_failed` or any other
+failure status), say so and name the status. Do not fill in requirement text,
+numbers or paragraph lists from memory, not even as an "unverified" summary.
 """
 
 
