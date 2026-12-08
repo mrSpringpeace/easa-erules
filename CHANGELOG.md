@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-08
+
 ### Fixed
 
 - `extract` returned a CS rule with its text under `content` but an AMC or GM
