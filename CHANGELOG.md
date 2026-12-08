@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-08
+
 ### Fixed
 - UAS: the parts of the Annex to Regulation (EU) 2019/945 (class C0–C6
   requirements, conformity assessment modules, noise), the attachments and
