@@ -16,6 +16,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # commit messages are scanned too
+
+      - name: Internal terms (list is a secret; skipped in forks)
+        if: matrix.python-version == '3.12'
+        env:
+          INTERNAL_TERMS: ${{ secrets.INTERNAL_TERMS }}
+        run: python3 scripts/check_internal_terms.py
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7

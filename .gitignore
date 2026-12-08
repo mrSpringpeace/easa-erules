@@ -41,3 +41,13 @@ htmlcov/
 # Only the *.meta.yaml pins are tracked.
 tests/real_samples/*.xml
 tests/real_samples/*.docx
+
+# Internal working documents (handovers, notes for the maintainers).
+# Kept locally, never pushed: this repository is public.
+HANDOVER*.md
+docs/internal/
+
+# Local agent tooling
+.claude/
+# List for scripts/check_internal_terms.py (in CI: the INTERNAL_TERMS secret)
+.internal-terms
