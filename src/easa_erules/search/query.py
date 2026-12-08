@@ -337,7 +337,9 @@ def _validated_values(
     values: Sequence[str] | None,
     allowed: set[str],
 ) -> list[str]:
-    result = list(dict.fromkeys(values or []))
+    # Agents write "AMC" as the documents print it; the stored values are
+    # lower case. Case is not information here.
+    result = list(dict.fromkeys(str(value).strip().lower() for value in values or []))
     invalid = [value for value in result if value not in allowed]
     if invalid:
         raise ToolError(

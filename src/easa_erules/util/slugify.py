@@ -211,9 +211,9 @@ def _extract_named_designation(text: str) -> str:
     dotted = _GUIDE_DOTTED.match(text)
     if dotted:
         return f"{dotted.group(1)} CS-{dotted.group(2)}.{dotted.group(3)}"
-    appendix = _APPENDIX.match(text)
-    if appendix:
-        return " ".join(appendix.group(1).split())
+    appendix_match = _APPENDIX.match(text)
+    if appendix_match:
+        return " ".join(appendix_match.group(1).split())
     return ""
 
 

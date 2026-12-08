@@ -136,6 +136,14 @@ ASTM citation, which is never `resolved`) and `footnotes` (`marker` as it appear
 e.g. `[^1]`, and the footnote `text`). Word equations appear as one line of
 text, e.g. `n=1+(ρ_0Va)/(Mg/S)`.
 
+The `rule` argument may also be the `id` of a search hit: annex parts and
+attachments without a designation (the class C0–C6 requirements of
+Regulation (EU) 2019/945 in the UAS rules) are searchable topics of their
+own. Over MCP, `extract_rule` returns at most `max_chars` (default 30 000)
+characters of `content`; a longer item comes in pages of whole blocks, with
+`content_page.next_offset` to pass as `content_offset` and the warning
+`content_truncated` until the last page.
+
 | `status` | exit | Meaning |
 |----------|------|---------|
 | `ok` | 0 | Succeeded, results present |

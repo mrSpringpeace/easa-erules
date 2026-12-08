@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- UAS: the parts of the Annex to Regulation (EU) 2019/945 (class C0–C6
+  requirements, conformity assessment modules, noise), the attachments and
+  the recitals were outline headings only, so search, context and extract
+  could not reach them. A section that holds its wording directly (no rules
+  or subsections inside) is now a topic of its own; the UAS index grows from
+  277 to 301 topics. Other publications are unchanged.
+- `extract_rule` over MCP: a long AMC (about 60 000 characters, e.g.
+  AMC1 UAS.OPEN.020(4)(b)) exceeded what agent hosts accept as one tool
+  result. Content now comes in pages of whole blocks (`max_chars`,
+  `content_offset`, `content_page`, warning `content_truncated`).
+- `material_categories` accepts any case ("AMC" as well as "amc").
+
+### Added
+- `extract` finds a topic by the `id` of a search hit, for topics without a
+  designation.
+
 ## [0.6.0] - 2026-12-08
 
 ### Fixed

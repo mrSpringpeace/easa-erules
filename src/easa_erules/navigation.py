@@ -70,6 +70,9 @@ def build_navigation(document: RegulationDocument) -> NavigationIndex:
         index.breadcrumb_by_id[node.id] = crumbs
         index.ancestors_by_id[node.id] = ancestors[:-1]
         index.structure_kind_by_id[node.id] = kind
+        if kind != "front_matter" and is_text_section(node):
+            entry["navigable"] = True
+            index.navigable.append(node)
         stack.append((level, entry, crumbs))
 
     def ensure_front() -> dict[str, Any]:
@@ -142,6 +145,40 @@ def build_navigation(document: RegulationDocument) -> NavigationIndex:
     return index
 
 
+def is_text_section(section: RegulationSection) -> bool:
+    """A section that is itself the text: nothing nested to search instead.
+
+    Annex parts of Regulation (EU) 2019/945 ("PART 1 — Requirements for a
+    class C0 …"), attachments and recitals carry no designation and hold
+    their wording directly. Before 0.6.1 they were outline headings only, so
+    search, context and extract could not reach the class requirements.
+    Sections holding rules or subsections stay headings: their text is
+    searchable through those.
+    """
+    from .model import HeadingNode
+    from .normalize.refdetect import is_table_of_contents
+    from .render.text import plain_text
+
+    if is_table_of_contents(section):
+        return False
+    body = []
+    for child in section.children:
+        if isinstance(child, (RegulationSection, *TOPIC_TYPES)):
+            return False
+        if not isinstance(child, HeadingNode):
+            body.append(child)
+    if any(_holds_topic(child) for child in body):
+        return False
+    return any(plain_text(child).strip() for child in body)
+
+
+def _holds_topic(node: Any) -> bool:
+    for child in getattr(node, "children", []) or []:
+        if isinstance(child, (RegulationSection, *TOPIC_TYPES)) or _holds_topic(child):
+            return True
+    return False
+
+
 def classify_structure(section: RegulationSection) -> str:
     """Classify structural headings from source designation/metadata/title."""
     designation = (section.designation or "").strip()
@@ -167,6 +204,8 @@ def classify_structure(section: RegulationSection) -> str:
         "note from the editor",
         "incorporated amendments",
         "preamble",
+        "easa erules",
+        "list of revisions",
     } or normalized.startswith("toc "):
         return "front_matter"
     return "section"

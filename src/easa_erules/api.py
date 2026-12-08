@@ -221,6 +221,9 @@ def find_rules(node: Any, designation: str) -> list[Any]:
     found: list[Any] = []
 
     def matches(n: Any) -> bool:
+        # A search hit's id: annex parts and attachments have no designation.
+        if designation and getattr(n, "id", None) == designation:
+            return True
         for attr in ("designation", "erules_id"):
             val = getattr(n, attr, None)
             if val and keys(val) & needles:
@@ -912,8 +915,16 @@ def extract_rule(
     *,
     version: str | None = None,
     auto_fetch: bool = False,
+    content_offset: int = 0,
+    max_chars: int | None = None,
 ) -> dict[str, Any]:
-    """Single rule, AMC or GM by designation."""
+    """Single rule, AMC or GM by designation (or by node id from a search hit).
+
+    *max_chars* caps the serialized size of the returned ``content`` blocks.
+    A long AMC (60 000 characters of JSON in the UAS rules) is larger than
+    agent hosts accept as one tool result; it then comes in pages, each
+    whole blocks, with ``content_page.next_offset`` to continue from.
+    """
     from .render import render_json
 
     result, source_path = parse_source(source, version=version, auto_fetch=auto_fetch)
@@ -927,6 +938,13 @@ def extract_rule(
         # not mistake the pick for the whole picture.
         warnings.append("repeated_in_source")
 
+    rendered = render_json(matches[0]) if matches else None
+    page: dict[str, Any] = {}
+    if isinstance(rendered, dict) and isinstance(rendered.get("content"), list):
+        rendered["content"], page = _content_page(rendered["content"], content_offset, max_chars)
+        if page.get("next_offset") is not None:
+            warnings.append("content_truncated")
+
     status = Status.OK if matches else Status.NO_MATCH
     return envelope(
         status,
@@ -934,8 +952,43 @@ def extract_rule(
         warnings=warnings,
         query=rule,
         occurrences=len(matches),
-        rule=render_json(matches[0]) if matches else None,
+        rule=rendered,
+        **({"content_page": page} if page else {}),
     )
+
+
+def _content_page(
+    blocks: list[Any], offset: int, max_chars: int | None
+) -> tuple[list[Any], dict[str, Any]]:
+    """Slice whole content blocks to fit *max_chars* of JSON.
+
+    Returns the blocks and a page description, or ``{}`` when everything fits
+    from the start (the common case keeps the plain shape). At least one
+    block is always returned so paging cannot stall on a single large table.
+    """
+    import json
+
+    total = len(blocks)
+    offset = max(0, min(int(offset or 0), total))
+    if offset == 0 and max_chars is None:
+        return blocks, {}
+    taken: list[Any] = []
+    used = 0
+    for block in blocks[offset:]:
+        size = len(json.dumps(block, ensure_ascii=False))
+        if taken and max_chars is not None and used + size > max_chars:
+            break
+        taken.append(block)
+        used += size
+    end = offset + len(taken)
+    if offset == 0 and end == total:
+        return blocks, {}
+    return taken, {
+        "offset": offset,
+        "returned": len(taken),
+        "total": total,
+        "next_offset": end if end < total else None,
+    }
 
 
 def rule_references(

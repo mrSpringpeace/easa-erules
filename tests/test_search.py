@@ -121,3 +121,10 @@ def test_footnote_text_is_searchable(tmp_path: Path):
     )
     result = search(db, "class C0", document_key="inline-content")
     assert "CS-TEST.335" in {h.designation for h in result.hits}
+
+
+def test_material_categories_ignore_case(indexed: Path):
+    """Agents write "AMC" as the documents print it."""
+    upper = search(indexed, "safety", document_key="cs-vla", material_categories=["AMC", " GM"])
+    lower = search(indexed, "safety", document_key="cs-vla", material_categories=["amc", "gm"])
+    assert [h.node_id for h in upper.hits] == [h.node_id for h in lower.hits]

@@ -148,14 +148,26 @@ def _build_server() -> Any:
         rule: str,
         version: str | None = None,
         fetch: bool = False,
+        content_offset: int = 0,
+        max_chars: int = 30000,
     ) -> dict[str, Any]:
         """Return one rule, AMC or GM verbatim, by designation (e.g. CS-VLA.303).
 
-        `regulation` is a catalog id/alias (cs-vla) or a local XML path.
-        Set `fetch` to download the publication if it is not cached yet.
+        `rule` may also be the `id` of a search hit (annex parts and
+        attachments have no designation). `regulation` is a catalog id/alias
+        (cs-vla) or a local XML path. Set `fetch` to download the publication
+        if it is not cached yet. A long item comes in pages: when the result
+        has `content_page.next_offset`, call again with that `content_offset`
+        to read the rest before quoting the item as complete.
         """
         return await async_guard(
-            api.extract_rule, regulation, rule, version=version, auto_fetch=fetch
+            api.extract_rule,
+            regulation,
+            rule,
+            version=version,
+            auto_fetch=fetch,
+            content_offset=content_offset,
+            max_chars=max_chars,
         )
 
     @server.tool()
