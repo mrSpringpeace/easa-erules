@@ -105,3 +105,91 @@ def test_etso_designations(title: str, expected: str):
 )
 def test_etso_non_designations(title: str):
     assert extract_designation(title, require_number=True) == ""
+
+
+# Headings that had no designation before 0.6.0 (143 topics across UAS, CS-VLA,
+# CS-22 and CS-LSA, seen 2026-12-08). Titles copied from the EAR exports.
+@pytest.mark.parametrize(
+    "title,expected",
+    [
+        ("GM1 AMC1 Article 11 Rules for conducting an operational risk assessment", "GM1 AMC1 Article 11"),
+        ("Annex A to AMC1 Article 11", "Annex A to AMC1 Article 11"),
+        ("Annex C to AMC1 to Article 11", "Annex C to AMC1 to Article 11"),
+        ("AMC1bis Article 11 Rules for conducting an operational risk assessment", "AMC1bis Article 11"),
+        ("AMC1 Article 12(2)(a) Authorising operations", "AMC1 Article 12(2)(a)"),
+        ("GM1 to AMC1 Article 14(6) Registration of UAS operators", "GM1 to AMC1 Article 14(6)"),
+        ("GM1 Article 16(2)(b)(iii)  UAS operations in the framework", "GM1 Article 16(2)(b)(iii)"),
+        ("GM1 Article 1  Subject matter", "GM1 Article 1"),
+        ("Article 11 - Rules for conducting an operational risk assessment", "Article 11"),
+        ("GM1 UAS.OPEN.010  General provisions", "GM1 UAS.OPEN.010"),
+        ("UAS.OPEN.010 General provisions", "UAS.OPEN.010"),
+        ("AMC1 UAS.OPEN.020(1) and (2)  UAS operations in subcategory A1", "AMC1 UAS.OPEN.020(1) and (2)"),
+        (
+            "AMC1 UAS.OPEN.020(5)(c) and (d), UAS.OPEN.030(3) and UAS.OPEN.040(4)(c),(d) and (e)  UAS operations",
+            "AMC1 UAS.OPEN.020(5)(c) and (d), UAS.OPEN.030(3) and UAS.OPEN.040(4)(c),(d) and (e)",
+        ),
+        (
+            "AMC1 UAS.STS-01.030(1)&(3) and UAS.STS-02.030(1)&(3) Responsibilities of the UAS operator",
+            "AMC1 UAS.STS-01.030(1)&(3) and UAS.STS-02.030(1)&(3)",
+        ),
+        # the second rule follows the title: only the first is the designation
+        (
+            "AMC1 UAS.STS-01.020(1)(e)(i) UAS operations in STS-01 and UAS.STS-02.020(7)(a) UAS operations",
+            "AMC1 UAS.STS-01.020(1)(e)(i)",
+        ),
+        ("GM1 Appendix 2 Operational declaration", "GM1 Appendix 2"),
+        ("AMC VLA 1587(a)(4) Performance information", "AMC VLA 1587(a)(4)"),
+        ("AMC 22.151(c)(3)  Aerotowing", "AMC CS-22.151(c)(3)"),
+        ("AMC 22 - Appendix K paragraph 1.1", "AMC 22 - Appendix K paragraph 1.1"),
+        ("Appendix I – Self-sustaining powered sailplanes", "Appendix I"),
+        ("Appendix C Basic Landing Conditions", "Appendix C"),
+        ("AMC1 LSA.5 Applicability", "AMC1 CS-LSA.5"),
+        ("AMC1 to ASTM F2245-12d Sub-chapter 6.2 Materials", "AMC1 to ASTM F2245-12d Sub-chapter 6.2"),
+        ("AMC1 to ASTM F2245-12d Annex A1.1 Applicability", "AMC1 to ASTM F2245-12d Annex A1.1"),
+    ],
+)
+def test_named_designations(title: str, expected: str):
+    assert extract_designation(title, require_number=True) == expected
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "A1 General",  # only under its own appendix: see test_appendix_items
+        "Article on the subject",
+        "Appendixes to this document",
+        "Annex to the Decision",
+    ],
+)
+def test_named_non_designations(title: str):
+    assert extract_designation(title, require_number=True) == ""
+
+
+def test_normalize_keeps_printed_words():
+    assert normalize_designation("GM1 Article 2(3)") == "GM1 Article 2(3)"
+    assert normalize_designation("GM1 Appendix 2") == "GM1 Appendix 2"
+    assert normalize_designation("AMC1 LSA.5") == "AMC1 CS-LSA.5"
+    assert normalize_designation("AMC1 UAS.OPEN.010") == "AMC1 UAS.OPEN.010"
+    assert normalize_designation("AMC VLA 21(c)") == "AMC VLA 21(c)"
+
+
+def test_appendix_items():
+    from easa_erules.model import RegulationDocument, RegulationSection
+    from easa_erules.parser.document import designate_appendix_items
+
+    doc = RegulationDocument()
+    titles = [
+        ("", "B1 Something before any appendix"),
+        ("Appendix A", "Appendix A Simplified Design Load Criteria"),
+        ("", "A1 General"),
+        ("", "B1 Wrong letter"),
+        ("", "A7 Flight loads"),
+        ("CS-VLA.1", "CS-VLA 1 Applicability"),
+        ("", "A9 After a designated topic"),
+    ]
+    for designation, title in titles:
+        doc.add_child(RegulationSection(designation=designation, title=title))
+    assert designate_appendix_items(doc) == 2
+    assert [c.designation for c in doc.children] == [
+        "", "Appendix A", "A1", "", "A7", "CS-VLA.1", "",
+    ]

@@ -19,7 +19,9 @@ def check_internal_references(
 
     def walk(node: Any) -> None:
         if isinstance(node, InternalReferenceNode):
-            if not node.target_id:
+            # A cited standard (ASTM) is outside the document by definition.
+            standard = (node.metadata or {}).get("reference_type") == "standard"
+            if not node.target_id and not standard:
                 key = (node.target_designation or "", node.text or "")
                 if key not in seen:
                     seen.add(key)

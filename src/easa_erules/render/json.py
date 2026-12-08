@@ -213,7 +213,7 @@ def _render_topic(renderer: JSONRenderer, node: Node) -> dict[str, Any]:
         "metadata": node.metadata,
         "content": [renderer._render_node(child) for child in node.children],
         "references": _outgoing_references(node),
-        "footnotes": _footnotes(node),
+        "footnotes": topic_footnotes(node),
     }
 
 
@@ -227,7 +227,7 @@ def _parts(node: Node) -> list[Node]:
     return out
 
 
-def _footnotes(node: Node) -> list[dict[str, Any]]:
+def topic_footnotes(node: Node) -> list[dict[str, Any]]:
     """Footnotes cited in this topic's own text, in citation order.
 
     ``marker`` is what the text shows ("[^3]", counted in document order; empty
@@ -279,6 +279,7 @@ def _outgoing_references(node: Node) -> list[dict[str, Any]]:
                     "target_id": child.target_id,
                     "raw_text": child.text,
                     "resolved": bool(child.target_id),
+                    "reference_type": (child.metadata or {}).get("reference_type", "internal"),
                 })
             walk(child)
 

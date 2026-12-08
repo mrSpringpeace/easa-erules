@@ -103,3 +103,21 @@ def test_empty_query_returns_no_hits(indexed: Path):
     result = search(indexed, "   ", document_key="cs-vla")
     assert result.total == 0
     assert result.hits == []
+
+
+def test_footnote_text_is_searchable(tmp_path: Path):
+    """A word that only a footnote contains finds the topic citing it.
+
+    Regression: the index held the marker "[^1]" but not the footnote wording.
+    """
+    fixture = Path("tests/fixtures/inline-content.xml")
+    db = tmp_path / "search.sqlite"
+    build_index(
+        EasaDocumentParser(OpcPackage.from_file(fixture)).parse(),
+        db_path=db,
+        document_key="inline-content",
+        source_path=fixture,
+        source_sha256=sha256_file(fixture),
+    )
+    result = search(db, "class C0", document_key="inline-content")
+    assert "CS-TEST.335" in {h.designation for h in result.hits}

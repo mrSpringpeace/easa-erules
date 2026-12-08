@@ -7,6 +7,7 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from .. import __version__
 from ..memory import parse_cached
@@ -185,7 +186,7 @@ def _index_document(
                 int(structure == "definitions"),
                 path_text,
                 json.dumps(crumbs, ensure_ascii=False),
-                plain_text(node),
+                _searchable_text(node),
                 json.dumps(getattr(node, "metadata", {}) or {}, ensure_ascii=False),
             ),
         )
@@ -243,6 +244,23 @@ def _material_category(node: object, document_key: str) -> str:
     if isinstance(node, RegulationRequirement):
         return "implementing_rule" if document_key in {"part-21", "uas-rules"} else "certification_specification"
     return ""
+
+
+def _searchable_text(node: Any) -> str:
+    """The topic's text, then the text of the footnotes it cites.
+
+    Footnotes appear in the text only as "[^3]"; their wording (UAS puts
+    definitions and conditions there) was not searchable before 0.6.0.
+    """
+    from ..render.json import topic_footnotes
+
+    text = plain_text(node)
+    notes = [
+        " ".join(f"{note['marker']} {note['text']}".split())
+        for note in topic_footnotes(node)
+        if note.get("text")
+    ]
+    return "\n".join([text, *notes]) if notes else text
 
 
 def _collect_text(node: object) -> str:

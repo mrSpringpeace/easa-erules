@@ -23,6 +23,8 @@ class RefEdge:
     target_id: str
     raw_text: str
     resolved: bool
+    #: "internal" (a topic of this document) or "standard" (ASTM; never resolved)
+    reference_type: str = "internal"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -32,6 +34,7 @@ class RefEdge:
             "target_id": self.target_id,
             "raw_text": self.raw_text,
             "resolved": self.resolved,
+            "reference_type": self.reference_type,
         }
 
 
@@ -90,7 +93,13 @@ def build_reference_graph(doc: RegulationDocument) -> dict[str, RefNodeGraph]:
             topics[erules] = g
         return g
 
+    from ..normalize.refdetect import is_table_of_contents
+
     def walk(node: Any, current_topic: RefNodeGraph | None) -> None:
+        if isinstance(node, RegulationSection) and is_table_of_contents(node):
+            # Its entries link to every rule (UAS: Word hyperlinks), but a
+            # table of contents cites nothing.
+            return
         if isinstance(
             node,
             (
@@ -111,6 +120,7 @@ def build_reference_graph(doc: RegulationDocument) -> dict[str, RefNodeGraph]:
                     target_id=node.target_id or "",
                     raw_text=node.text or node.target_designation or "",
                     resolved=bool(node.target_id),
+                    reference_type=(node.metadata or {}).get("reference_type", "internal"),
                 )
             )
 
@@ -135,10 +145,35 @@ def build_reference_graph(doc: RegulationDocument) -> dict[str, RefNodeGraph]:
 
 
 def lookup_refs(doc: RegulationDocument, designation: str) -> RefNodeGraph | None:
-    """Return the reference graph node for a designation (case-insensitive)."""
+    """Return the reference graph node for a designation (case-insensitive).
+
+    A standard ("ASTM F2245", "F2245-12d") is not a topic of the document; it
+    returns a node whose ``referenced_by`` lists every topic citing any
+    edition of it, and whose ``references`` is empty.
+    """
+    from ..normalize.refdetect import standard_number
+
     graph = build_reference_graph(doc)
     if designation in graph:
         return graph[designation]
+    number = standard_number(designation)
+    if number:
+        # Each topic is in the graph under its designation and its ERules id.
+        topics = {id(node): node for node in graph.values()}.values()
+        # One entry per topic and edition cited, however often the text repeats it.
+        citing: dict[tuple[str, str], RefEdge] = {}
+        for topic in topics:
+            for edge in topic.references:
+                if edge.reference_type == "standard" and standard_number(edge.target_designation) == number:
+                    citing.setdefault((edge.source_id, edge.target_designation), edge)
+        if not citing:
+            return None
+        return RefNodeGraph(
+            designation=f"ASTM {number}",
+            node_id="",
+            title="Industry standard (not part of this document)",
+            referenced_by=list(citing.values()),
+        )
     from ..util.slugify import normalize_designation
 
     # Raw and canonical form, so "CS-VLA 725" (as the text prints it) finds

@@ -193,3 +193,88 @@ def test_unamended_citation_resolves_to_the_only_amendment():
     # Two amendments of one ETSO: ambiguous, not guessed.
     index["ETSO-C146E-A2"] = "c146e-a2"
     assert amended_etso_target("ETSO-C146E", index) is None
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("shall comply with ASTM F2339-06, ASTM F2538-07a, 14 CFR Part 33",
+         ["ASTM F2339-06", "ASTM F2538-07a"]),
+        ("revision of ASTM F3264, currently ASTM F3264-24.", ["ASTM F3264", "ASTM F3264-24"]),
+        ("ASTM International F2245-12d", ["ASTM F2245-12d"]),
+        ("F3061/F3061M-20 Systems and equipment", ["ASTM F3061/F3061M-20"]),
+        ("ASTM F44 consensus standards", []),  # a committee, not a standard
+        ("part F2245 without an edition", []),
+    ],
+)
+def test_standard_citations(text: str, expected: list[str]):
+    assert [d for _s, _e, d in find_designations(text, authority="EASA")] == expected
+
+
+def test_uas_citations():
+    found = [d for _s, _e, d in find_designations("see UAS.OPEN.020(1) and AMC1 UAS.STS-01.030")]
+    assert found == ["UAS.OPEN.020(1)", "AMC1 UAS.STS-01.030"]
+
+
+def test_standard_reference_is_typed_and_not_broken():
+    from easa_erules.model.graph import lookup_refs
+    from easa_erules.validation.links import check_internal_references
+    from easa_erules.validation.report import ValidationReport
+
+    doc = _doc(
+        _rule("CS-LSA.10", _para("comply with ASTM F2245-12d and ASTM F2245-12d again")),
+        _rule("CS-LSA.15", _para("ASTM F2245 applies; see also CS-LSA.10")),
+    )
+    detect_text_references(doc)
+    refs = _refs(doc)
+    assert [r.metadata.get("reference_type") for r in refs] == ["standard", "standard", "standard", None]
+
+    report = ValidationReport()
+    check_internal_references(doc, report)
+    assert all(not e["target_designation"].startswith("ASTM") for e in report.unresolved_references)
+
+    # Any edition, one entry per citing topic and edition.
+    node = lookup_refs(doc, "astm f2245")
+    assert node is not None
+    assert [(e.source_designation, e.target_designation) for e in node.referenced_by] == [
+        ("CS-LSA.10", "ASTM F2245-12d"),
+        ("CS-LSA.15", "ASTM F2245"),
+    ]
+    assert lookup_refs(doc, "ASTM F9999") is None
+
+
+def test_table_of_contents_cites_nothing():
+    from easa_erules.model import RegulationSection
+    from easa_erules.model.graph import lookup_refs
+
+    toc = RegulationSection(title="Table of contents")
+    toc.add_child(_para("CS-VLA 303 Factor of safety"))
+    field_code = RegulationSection(title=r'TOC \o "1-3" \h \z')
+    field_code.add_child(_para("CS-VLA 303 Factor of safety"))
+    doc = _doc(toc, field_code, _rule("CS-VLA.303", _para("text")))
+    assert detect_text_references(doc) == 0
+    assert lookup_refs(doc, "CS-VLA.303").referenced_by == []
+
+
+def test_citation_resolves_to_amc_with_listed_designation():
+    """ "AMC1 UAS.OPEN.020(5)(c)" in the text is the AMC designated by the list."""
+    from easa_erules.model import AcceptableMeansOfComplianceNode
+    from easa_erules.parser.document import resolve_document_references
+
+    listed = AcceptableMeansOfComplianceNode(
+        designation="AMC1 UAS.OPEN.020(5)(c) and (d), UAS.OPEN.030(3)"
+    )
+    listed.id = "amc-listed"
+    deeper = AcceptableMeansOfComplianceNode(designation="AMC1 UAS.OPEN.020(5)(c)(ii)")
+    deeper.id = "amc-deeper"
+    doc = _doc(
+        _rule("GM1 Article 2(16)", _para("see AMC1 UAS.OPEN.020(5)(c) and AMC1 UAS.OPEN.020(5)")),
+        listed,
+        deeper,
+    )
+    detect_text_references(doc)
+    resolve_document_references(doc)
+    targets = {r.target_designation: r.target_id for r in _refs(doc)}
+    assert targets["AMC1 UAS.OPEN.020(5)(c)"] == "amc-listed"
+    # "(5)" alone continues with "(c)", not with a list separator
+    assert targets["AMC1 UAS.OPEN.020(5)"] == ""

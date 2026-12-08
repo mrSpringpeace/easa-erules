@@ -23,6 +23,43 @@ from .topics import TopicParser
 #: Trailing sub-paragraph markers on a citation, e.g. ``(a)(1)`` in ``CS-23.2240(a)(1)``.
 _SUBPARAGRAPH_SUFFIX = re.compile(r"(\([a-z0-9]+\))+$", re.IGNORECASE)
 
+_APPENDIX_HEAD = re.compile(r"^Appendix\s+([A-Z])$")
+_APPENDIX_ITEM = re.compile(r"^([A-Z])\d{1,2}(?=\s|$)")
+
+
+def designate_appendix_items(document: Any) -> int:
+    """Give "A1 General" inside "Appendix A" the designation "A1".
+
+    CS-VLA numbers the paragraphs of appendices A, B and F this way. The title
+    alone is not enough ("B1 …" could be anything, e.g. a Part-66 licence
+    category), so only a topic that follows its own appendix, in document
+    order, is designated. Any other designated topic ends the appendix.
+    Returns how many topics were designated.
+    """
+    letter = ""
+    count = 0
+
+    def walk(node: Any) -> None:
+        nonlocal letter, count
+        designation = getattr(node, "designation", None)
+        if designation is not None:
+            head = _APPENDIX_HEAD.match(designation)
+            item = _APPENDIX_ITEM.match(" ".join(str(getattr(node, "title", "") or "").split()))
+            if head:
+                letter = head.group(1)
+            elif designation:
+                letter = ""
+            elif item and letter and item.group(1) == letter:
+                node.designation = item.group(0)
+                if not getattr(node, "erules_id", "") and hasattr(node, "erules_id"):
+                    node.erules_id = item.group(0)
+                count += 1
+        for child in getattr(node, "children", []) or []:
+            walk(child)
+
+    walk(document)
+    return count
+
 
 def resolve_document_references(document: Any, references: Any = None) -> None:
     """Link internal references to the topics they name, in place.
@@ -53,9 +90,14 @@ def resolve_document_references(document: Any, references: Any = None) -> None:
         node = by_designation.get(designation) or norm_index.get(normalize(designation))
         if node is not None:
             return node
+        listed = listed_target(normalize(designation), norm_index)
+        if listed is not None:
+            return listed
         base = base_designation(designation)
         if base:
-            return by_designation.get(base) or norm_index.get(normalize(base))
+            node = by_designation.get(base) or norm_index.get(normalize(base))
+            if node is not None:
+                return node
         return amended_etso_target(normalize(designation), norm_index)
 
     if references is not None:
@@ -100,6 +142,23 @@ def amended_etso_target(normalized: str, norm_index: dict[str, Any]) -> Any | No
         if key.startswith(normalized + "-A") and _ETSO_AMENDMENT_KEY.fullmatch(key[len(normalized):])
     ]
     return candidates[0] if len(candidates) == 1 else None
+
+
+def listed_target(normalized: str, norm_index: dict[str, Any]) -> Any | None:
+    """The AMC/GM whose designation lists the cited one first, if exactly one.
+
+    The UAS rules designate an AMC covering several rules by the whole list,
+    "AMC1 UAS.OPEN.020(5)(c) and (d), UAS.OPEN.030(3) …", while the text cites
+    "AMC1 UAS.OPEN.020(5)(c)". A key matches when it continues the citation
+    with a list separator, not with a deeper sub-paragraph "(ii)". Keys use the
+    "upper case, spaces as hyphens" form.
+    """
+    candidates = {
+        id(node): node
+        for key, node in norm_index.items()
+        if key.startswith(normalized) and key[len(normalized):].startswith((",", "&", "-AND-"))
+    }
+    return next(iter(candidates.values())) if len(candidates) == 1 else None
 
 
 def base_designation(designation: str) -> str:
@@ -198,6 +257,7 @@ class EasaDocumentParser:
         body = root_xml.find(f".//{{{W}}}body")
         if body is not None:
             self._parse_body(body)
+        designate_appendix_items(self.document)
 
         # Deterministic IDs before reference resolution (refs link by id)
         from ..util.ids import assign_deterministic_ids
@@ -351,9 +411,14 @@ class EasaDocumentParser:
             node = by_designation.get(designation) or norm_index.get(normalize(designation))
             if node is not None:
                 return node
+            listed = listed_target(normalize(designation), norm_index)
+            if listed is not None:
+                return listed
             base = base_designation(designation)
             if base:
-                return by_designation.get(base) or norm_index.get(normalize(base))
+                node = by_designation.get(base) or norm_index.get(normalize(base))
+                if node is not None:
+                    return node
             return amended_etso_target(normalize(designation), norm_index)
 
         for ref in self.references.by_designation.values():

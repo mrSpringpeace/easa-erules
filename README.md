@@ -53,7 +53,7 @@ uv pip install -e ".[dev]"
 Pinned git tag (if PyPI is unavailable):
 
 ```bash
-pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.5.3"
+pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.6.0"
 ```
 
 Optional MCP server (for agent hosts that speak MCP rather than shell):
@@ -103,6 +103,7 @@ easa-erules convert ./local.xml -o ./out --format html
 easa-erules extract cs-vla CS-VLA.303 --format json
 easa-erules query cs-vla "factor of safety" --material certification_specification --json
 easa-erules refs cs-vla CS-VLA.303 --json
+easa-erules refs cs-lsa "ASTM F2245" --json   # which topics cite a standard
 easa-erules validate ./out
 
 # FAA parts work the same way (experimental)
@@ -130,7 +131,8 @@ without guessing:
 `extract` returns a rule, AMC or GM in one shape: `type`, `rule`
 (designation), `title`, `metadata`, `content` (the text as AST nodes; each
 paragraph carries its plain `text`), `references` (cross-references
-written in that text) and `footnotes` (`marker` as it appears in the text,
+written in that text; `reference_type` is `internal`, or `standard` for an
+ASTM citation, which is never `resolved`) and `footnotes` (`marker` as it appears in the text,
 e.g. `[^1]`, and the footnote `text`). Word equations appear as one line of
 text, e.g. `n=1+(ρ_0Va)/(Mg/S)`.
 

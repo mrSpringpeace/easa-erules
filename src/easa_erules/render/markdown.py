@@ -231,9 +231,9 @@ class MarkdownRenderer:
 
     def _write_footnotes(self, topic: Node, buf: StringIO) -> None:
         """Footnote definitions for the "[^n]" markers in a topic's own text."""
-        from .json import _footnotes
+        from .json import topic_footnotes
 
-        notes = [n for n in _footnotes(topic) if n["marker"]]
+        notes = [n for n in topic_footnotes(topic) if n["marker"]]
         if not notes:
             return
         for note in notes:

@@ -51,3 +51,7 @@ docs/internal/
 .claude/
 # List for scripts/check_internal_terms.py (in CI: the INTERNAL_TERMS secret)
 .internal-terms
+
+# The project installs with pip (or `uv pip`), which does not read a lock
+# file. A committed uv.lock was last regenerated for 0.2.1 and only misled.
+uv.lock

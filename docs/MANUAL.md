@@ -80,6 +80,16 @@ Human-readable rule ids used by `extract` / `refs` / frontmatter:
 | AMC (letter) | `AMC VLA 1`, `AMC VLA 21(c)` |
 | AMC (numbered) | `AMC1 CS-23.2000`, `AMC2 CS-23.2100` |
 | GM | `GM1 CS-23.2010` |
+| Sub-paragraph AMC | `AMC VLA 1587(a)(4)`, `AMC CS-22.151(c)(3)` |
+| Letter code with dot | `AMC1 CS-LSA.5` (printed "AMC1 LSA.5") |
+| AMC to a standard | `AMC1 to ASTM F2245-12d Annex A1.1` |
+| Appendix | `Appendix C`, `Appendix I`; CS-VLA appendix paragraphs `A1`, `B11`, `F3` |
+| Implementing rules (UAS) | `Article 11`, `UAS.OPEN.010`, `UAS.STS-02.030` |
+| AMC/GM to them | `GM1 Article 16(2)(b)(iii)`, `GM1 to AMC1 Article 14(6)`, `Annex A to AMC1 Article 11`, `AMC1 UAS.OPEN.020(1) and (2)` |
+
+Designations keep their printed words (`Article`, not `ARTICLE`); lookups
+ignore case and spacing. An AMC or GM that covers several rules keeps the
+whole printed list as its designation.
 
 On official EAR packages, **opaque ERulesIds** (e.g. `ERULES-1963177438-8056`) are stored as `erules_id` for uniqueness; designations are derived from export `source-title` and first-line titles.
 
@@ -230,7 +240,7 @@ agent pipeline goes quietly wrong.
 | `convert <id\|path> -o DIR` | Markdown / JSON / HTML (`--split`, `--format`) |
 | `extract <id\|path> <RULE>` | Single rule (prefer `--format json`) |
 | `query <id\|path> "terms"` | Filtered/paginated FTS5 search or filter-only browse |
-| `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph |
+| `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph; with a standard (`"ASTM F2245"`) every topic citing it |
 | `validate DIR` | Check a conversion output directory |
 
 MCP server (optional extra): `easa-erules-mcp` exposes the catalog, local and
@@ -255,6 +265,7 @@ easa-erules extract cs-vla CS-VLA.1 --format json
 easa-erules query cs-vla "factor of safety" --offset 0 --limit 20 --json
 easa-erules query cs-vla "" --material amc --structure appendix --json
 easa-erules refs cs-vla CS-VLA.303 --json
+easa-erules refs cs-lsa "ASTM F2245" --json      # topics citing any edition
 easa-erules validate ./out
 ```
 

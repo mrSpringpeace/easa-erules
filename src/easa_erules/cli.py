@@ -1,6 +1,7 @@
 """CLI for easa-erules."""
 
 import json
+import sys
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -100,8 +101,17 @@ def _print_json(payload: dict[str, Any]) -> None:
     Not via ``rich`` — it soft-wraps long values and colourises them, which
     turns the output of a piped ``--json`` call into something ``jq`` cannot
     parse. Machine-readable means machine-readable.
+
+    Always UTF-8: a Windows pipe defaults to the ANSI code page (cp1250,
+    cp1252), which cannot encode "ρ" or "≤" from rule text, and the command
+    crashed with UnicodeEncodeError instead of printing its result.
     """
-    typer.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+    text = json.dumps(payload, indent=2, ensure_ascii=False)
+    stream = sys.stdout
+    encoding = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+    if encoding != "utf8" and hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8")
+    typer.echo(text)
 
 
 def _emit(payload: dict[str, Any], status: Status) -> None:

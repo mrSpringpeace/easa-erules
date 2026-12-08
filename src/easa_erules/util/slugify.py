@@ -42,6 +42,8 @@ def normalize_designation(text: str) -> str:
       - ``CS-VLA 1`` → ``CS-VLA.1``
       - ``AMC1  23.2100`` → ``AMC1 CS-23.2100``
       - ``AMC VLA 21(c)`` → ``AMC VLA 21(c)``
+      - ``AMC1 LSA.5`` → ``AMC1 CS-LSA.5``
+      - ``GM1 Article 2(3)`` → ``GM1 Article 2(3)``
     """
     text = _clean_designation_text(text)
     if not text:
@@ -69,9 +71,18 @@ def normalize_designation(text: str) -> str:
         flags=re.IGNORECASE,
     )
 
-    # AMC VLA 1 / AMC1 VLA 21(c) — keep letter-code form, normalize spaces
+    # AMC1 LSA.5 → AMC1 CS-LSA.5 (letter code printed without "CS-")
     text = re.sub(
-        r"\b((?:AMC|GM)\d*)\s+([A-Z]{2,12})\s+(\d+(?:\([a-z0-9]+\))?)",
+        r"\b((?:AMC|GM)\d*)\s+(?!UAS\.)([A-Z]{2,12})\.(\d)",
+        lambda m: f"{m.group(1).upper()} CS-{m.group(2).upper()}.{m.group(3)}",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # AMC VLA 1 / AMC1 VLA 21(c) — keep letter-code form, normalize spaces.
+    # Not "GM1 Article 2" or "GM1 Appendix 2": words keep their printed case.
+    text = re.sub(
+        r"\b((?:AMC|GM)\d*)\s+(?!(?:article|annex|appendix|to)\b)([A-Z]{2,12})\s+(\d+(?:\([a-z0-9]+\))?)",
         lambda m: f"{m.group(1).upper()} {m.group(2).upper()} {m.group(3)}",
         text,
         flags=re.IGNORECASE,
@@ -86,32 +97,35 @@ def normalize_designation(text: str) -> str:
 # would fail a trailing ``\b`` and drop the parenthetical).
 _TOK_END = r"(?=\s|$|[^\w.(])"
 
+# Sub-paragraph markers after a number, any depth: (c), (c)(3), (a)(4)(ii).
+_SUBS = r"(?:\([a-z0-9]+\))*"
+
 # Patterns ordered from most specific to least. Applied only near the start of
 # the candidate string so preamble/TOC blobs do not produce false positives.
 _DESIGNATION_PATTERNS: list[re.Pattern[str]] = [
     # AMC VLA 21(c) / AMC VLA 1 / GM LSA 3
     re.compile(
-        rf"^((?:AMC|GM)\d*)\s+([A-Z]{{2,12}})\s+(\d+(?:\([a-z0-9]+\))?){_TOK_END}",
+        rf"^((?:AMC|GM)\d*)\s+([A-Z]{{2,12}})\s+(\d+{_SUBS}){_TOK_END}",
         re.IGNORECASE,
     ),
     # AMC1 CS-23.2000 / AMC1 23.2000 / GM2 CS 23.2010
     re.compile(
-        rf"^((?:AMC|GM)\d*)\s+(?:CS[-\s]?)?(\d+\.\d+(?:\([a-z0-9]+\))?){_TOK_END}",
+        rf"^((?:AMC|GM)\d*)\s+(?:CS[-\s]?)?(\d+\.\d+{_SUBS}){_TOK_END}",
         re.IGNORECASE,
     ),
     # AMC1 CS-VLA.303 / AMC CS-TEST.300
     re.compile(
-        rf"^((?:AMC|GM)\d*)\s+(CS[-\s]?[A-Z]{{2,12}}(?:[.\s]\d+(?:\([a-z0-9]+\))?)?){_TOK_END}",
+        rf"^((?:AMC|GM)\d*)\s+(CS[-\s]?[A-Z]{{2,12}}(?:[.\s]\d+{_SUBS})?){_TOK_END}",
         re.IGNORECASE,
     ),
     # CS-VLA 1 / CS-VLA.303 / CS VLA 21(c)
     re.compile(
-        rf"^(CS)[-\s]?([A-Z]{{2,12}})(?:[.\s]+(\d+(?:\([a-z0-9]+\))?))?{_TOK_END}",
+        rf"^(CS)[-\s]?([A-Z]{{2,12}})(?:[.\s]+(\d+{_SUBS}))?{_TOK_END}",
         re.IGNORECASE,
     ),
     # CS 23.2000 / CS-23.2000
     re.compile(
-        rf"^(CS)[-\s]?(\d+\.\d+(?:\([a-z0-9]+\))?){_TOK_END}",
+        rf"^(CS)[-\s]?(\d+\.\d+{_SUBS}){_TOK_END}",
         re.IGNORECASE,
     ),
 ]
@@ -147,6 +161,62 @@ def _extract_etso_designation(text: str) -> str:
     return ""
 
 
+# Headings that are not "<code> <number>", seen in the EAR exports 2026-12-08
+# (before this, 143 topics across UAS, CS-VLA, CS-22 and CS-LSA had no
+# designation and could not be passed to extract):
+#
+#   GM1 AMC1 Article 11            GM1 to AMC1 Article 14(6)     AMC1bis Article 11
+#   Annex C to AMC1 to Article 11  GM1 Article 16(2)(b)(iii)     AMC1 UAS.OPEN.020(1) and (2)
+#   AMC1 UAS.STS-01.030(1)&(3) and UAS.STS-02.030(1)&(3)         GM1 Appendix 2
+#   AMC1 to ASTM F2245-12d Sub-chapter 6.2                       AMC1 LSA.5
+#   Appendix C Basic Landing Conditions                          Appendix I – Self-sustaining …
+#
+# These keep the printed form (whitespace aside): "Article", not "ARTICLE".
+_GUIDE = r"(?:AMC|GM)\d*(?:bis)?"
+_PARENS = r"\([a-z0-9]+\)(?:\s*&\s*\([a-z0-9]+\))*"  # (1)&(3) counts as one step
+_UAS_RULE = rf"UAS\.[A-Z]+(?:-\d+)?\.\d+(?:{_PARENS})*"
+_ARTICLE = rf"Article\s+\d+[a-z]?(?:{_PARENS})*"
+# "… (c) and (d), UAS.OPEN.030(3) and UAS.OPEN.040(4)(c),(d) and (e)": the
+# rules one AMC/GM covers, printed as one designation.
+_MORE = rf"(?:(?:\s*,\s*|\s+and\s+|\s*&\s*)(?:and\s+)?(?:{_UAS_RULE}|(?:{_PARENS})+))*"
+_NAMED_DESIGNATION = re.compile(
+    rf"^((?:Annex\s+[A-Z]+\s+to\s+)?(?:{_GUIDE}\s+(?:to\s+)?)*"
+    rf"(?:{_UAS_RULE}|{_ARTICLE}){_MORE}){_TOK_END}"
+)
+_GUIDE_APPENDIX = re.compile(rf"^((?:{_GUIDE}\s+(?:to\s+)?)+Appendix\s+\d+){_TOK_END}")
+_ASTM_GUIDE = re.compile(
+    rf"^({_GUIDE}\s+to\s+ASTM\s+F\d+(?:-\d+[a-z]?)?\s+"
+    rf"(?:Sub-chapter|Section|Annex|Appendix|Table|Figure)\s+[A-Z]?\d+(?:\.\d+)*){_TOK_END}"
+)
+# AMC1 LSA.5 → AMC1 CS-LSA.5 (the CS-23 form "AMC1 CS-23.2000" with a letter code)
+_GUIDE_DOTTED = re.compile(rf"^({_GUIDE})\s+([A-Z]{{2,12}})\.(\d+{_SUBS}){_TOK_END}")
+_APPENDIX = re.compile(r"^(Appendix\s+(?:[A-Z]|[IVX]+|\d+))(?=\s|$|[-–—:.])")
+# CS-22 "AMC 22 - Appendix K paragraph 1.1" (an AMC to an appendix paragraph).
+# Without this the first body line "AMC 22.21 applies …" was taken instead.
+_GUIDE_TO_APPENDIX = re.compile(
+    rf"^({_GUIDE})\s+(\d+)\s*[-–—]\s*(Appendix\s+[A-Z]+(?:\s+paragraph\s+\d+(?:\.\d+)*)?){_TOK_END}"
+)
+
+
+def _extract_named_designation(text: str) -> str:
+    """Article, UAS.*, Annex, ASTM-guide and appendix headings, else ""."""
+    for pattern in (_NAMED_DESIGNATION, _GUIDE_APPENDIX, _ASTM_GUIDE):
+        match = pattern.match(text)
+        if match:
+            return " ".join(match.group(1).split())
+    to_appendix = _GUIDE_TO_APPENDIX.match(text)
+    if to_appendix:
+        appendix = " ".join(to_appendix.group(3).split())
+        return f"{to_appendix.group(1)} {to_appendix.group(2)} - {appendix}"
+    dotted = _GUIDE_DOTTED.match(text)
+    if dotted:
+        return f"{dotted.group(1)} CS-{dotted.group(2)}.{dotted.group(3)}"
+    appendix = _APPENDIX.match(text)
+    if appendix:
+        return " ".join(appendix.group(1).split())
+    return ""
+
+
 def extract_designation(text: str, *, require_number: bool = False) -> str:
     """Extract a rule designation from the start of title/first-line text.
 
@@ -168,6 +238,10 @@ def extract_designation(text: str, *, require_number: bool = False) -> str:
     etso = _extract_etso_designation(head)
     if etso:
         return etso
+
+    named = _extract_named_designation(head)
+    if named:
+        return named
 
     for pattern in _DESIGNATION_PATTERNS:
         match = pattern.match(head)

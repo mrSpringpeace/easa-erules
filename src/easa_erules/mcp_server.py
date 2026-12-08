@@ -197,7 +197,11 @@ def _build_server() -> Any:
         version: str | None = None,
         fetch: bool = False,
     ) -> dict[str, Any]:
-        """Outgoing and incoming cross-references for a rule."""
+        """Outgoing and incoming cross-references for a rule.
+
+        `rule` may also be an industry standard ("ASTM F2245"): the result then
+        lists every topic citing any edition of it under `referenced_by`.
+        """
         return await async_guard(
             api.rule_references, regulation, rule, version=version, auto_fetch=fetch
         )

@@ -54,8 +54,44 @@ _EASA_REF_RE = re.compile(
     # titles included) are not detected: matching them would need a pattern
     # loose enough to catch prose.
     r"|ETSO-\d*C\d+[a-z]?(?:\s+A\d{1,2}(?!\w))?(?![\w-])"
+    # Drone rules: "UAS.OPEN.020(1)", "UAS.STS-01.030". Not "Article 11":
+    # running text cites the articles of many regulations that way.
+    rf"|(?:(?:AMC|GM)\d*\s+)?UAS\.[A-Z]+(?:-\d+)?\.\d+{_SUB}"
     r")"
 )
+
+# Industry standards, as CS-LSA and CS-23 cite them: "ASTM F2245-12d",
+# "ASTM F3264", "ASTM F3173/F3173M-15". Committee names ("ASTM F44") have
+# fewer than three digits and are not standards. Without the "ASTM" prefix
+# only the dated form counts ("F3061/F3061M-20" in the CS-23 tables): a bare
+# "F2245" is too close to part numbers and figure labels.
+_ASTM_NUMBER = r"[A-G]\d{3,5}(?:/[A-G]\d{3,5}M)?"
+_ASTM_EDITION = r"-\d{2}[a-z]?(?:\d{1,2})?"
+_STANDARD_RE = re.compile(
+    r"(?<![\w/-])"
+    rf"(?:ASTM\s+(?:International\s+)?(?P<num>{_ASTM_NUMBER}(?:{_ASTM_EDITION})?)"
+    rf"|(?P<dated>F\d{{4}}(?:/F\d{{4}}M)?{_ASTM_EDITION}))"
+    r"(?![\w/])"
+)
+
+#: Prefix of every standard designation produced here; see standard_number().
+STANDARD_PREFIX = "ASTM "
+
+
+def standard_number(designation: str) -> str:
+    """"ASTM F2245-12d" → "F2245"; "" when it is not a standard citation."""
+    text = " ".join((designation or "").split()).upper()
+    text = text.removeprefix("ASTM ").removeprefix("INTERNATIONAL ")
+    match = re.match(r"([A-G]\d{3,5})(?:/[A-G]\d{3,5}M)?(?:-\d{2}[A-Z]?\d*)?$", text)
+    return match.group(1) if match else ""
+
+
+def _find_standards(text: str) -> list[tuple[int, int, str]]:
+    hits: list[tuple[int, int, str]] = []
+    for match in _STANDARD_RE.finditer(text):
+        number = match.group("num") or match.group("dated")
+        hits.append((match.start(), match.end(), STANDARD_PREFIX + number))
+    return hits
 
 # 14 CFR citations: "§ 25.1309", "§§ 25.1309, 25.1322", "14 CFR 25.1309",
 # "part 25". The section sign may be doubled for a list, and eCFR writes a
@@ -123,6 +159,7 @@ def find_designations(text: str, *, authority: str = "") -> list[tuple[int, int,
         hits.extend(_find_easa(text))
     if key != "EASA":
         hits.extend(_find_faa(text))
+    hits.extend(_find_standards(text))
 
     # Drop overlaps, keeping the earliest and longest match
     hits.sort(key=lambda h: (h[0], -(h[1] - h[0])))
@@ -132,6 +169,18 @@ def find_designations(text: str, *, authority: str = "") -> list[tuple[int, int,
             continue
         kept.append(hit)
     return kept
+
+
+_TOC_TITLE = re.compile(r"^(?:TOC\s|Table of contents\b)", re.IGNORECASE)
+
+
+def is_table_of_contents(node: Any) -> bool:
+    r"""The section holding the document's table of contents.
+
+    Word exports title it "Table of contents" or with the raw field code
+    ``TOC \o "1-3" \h …``.
+    """
+    return bool(_TOC_TITLE.match(" ".join(str(getattr(node, "title", "") or "").split())))
 
 
 def detect_text_references(root: Any, *, authority: str = "") -> int:
@@ -156,6 +205,10 @@ def detect_text_references(root: Any, *, authority: str = "") -> int:
                 target_designation=designation,
             )
             ref.metadata["detected"] = True
+            if designation.startswith(STANDARD_PREFIX):
+                # Not a topic of this document: never "resolved", and not a
+                # broken link either.
+                ref.metadata["reference_type"] = "standard"
             out.append(ref)
             found += 1
             cursor = end
@@ -200,6 +253,10 @@ def detect_text_references(root: Any, *, authority: str = "") -> int:
             container.children = rebuilt
 
     def walk(node: Any, own: str) -> None:
+        if isinstance(node, RegulationSection) and is_table_of_contents(node):
+            # Every heading of the document is listed there; none of it is a
+            # citation. (Before 0.6.0 the TOC "cited" every rule it listed.)
+            return
         if isinstance(node, _TOPIC_TYPES):
             # Undesignated nested sections must not wipe the enclosing rule's
             # designation, or the rule starts "referencing" itself.

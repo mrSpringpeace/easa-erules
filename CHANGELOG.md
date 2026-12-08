@@ -4,6 +4,57 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
+### Fixed
+
+- 143 topics had no designation, so a search hit could not be passed to
+  `extract`: 115 in the UAS rules, 15 in CS-VLA, 9 in CS-22, 4 in CS-LSA.
+  Designations now cover:
+  - sub-paragraphs of any depth: `AMC VLA 1587(a)(4)`, `AMC CS-22.151(c)(3)`
+    (only one level was recognised);
+  - UAS: `Article 11`, `UAS.OPEN.010`, `GM1 Article 16(2)(b)(iii)`,
+    `GM1 AMC1 Article 11`, `GM1 to AMC1 Article 14(6)`, `AMC1bis Article 11`,
+    `Annex A to AMC1 Article 11`, and an AMC/GM covering several rules keeps
+    the printed list: `AMC1 UAS.OPEN.020(1) and (2)`,
+    `AMC1 UAS.STS-01.030(1)&(3) and UAS.STS-02.030(1)&(3)`;
+  - CS-LSA: `AMC1 CS-LSA.5` (printed "AMC1 LSA.5"),
+    `AMC1 to ASTM F2245-12d Annex A1.1`;
+  - appendices: `Appendix C`, `Appendix I`, and the CS-VLA appendix
+    paragraphs `A1` … `F5` (only directly after their own appendix).
+- The articles and rules of the UAS regulations themselves (108 topics:
+  `Article 1` …, `UAS.OPEN.010` …) were missing from the search index
+  because they had no designation; `query uas-rules` found only AMC and GM.
+- UAS designations keep their printed words: `GM1 Article 1`, not
+  `GM1 ARTICLE 1`. The old form still finds the same topic.
+- CS-22 "AMC 22 - Appendix K paragraph 1.1" was designated `AMC CS-22.21`,
+  taken from a sentence in its body.
+- A table of contents no longer counts as citing every rule it lists
+  (UAS: 15 false `referenced_by` entries for UAS.OPEN.020 alone).
+- `--json` output piped on Windows crashed with `UnicodeEncodeError`
+  (cp1250 cannot encode "ρ" or "≤"); it is now always UTF-8.
+
+### Added
+
+- ASTM citations in the text ("ASTM F2245-12d", "ASTM F3264",
+  "F3061/F3061M-20" in CS-23 tables) are references of type `standard`.
+  `refs cs-lsa "ASTM F2245"` lists every topic citing any edition. A
+  standard is outside the document, so it is never `resolved` and is not
+  reported as a broken link. Only the citation is recorded, no ASTM text.
+- `extract` references and `refs` edges carry `reference_type`
+  (`internal` or `standard`).
+- UAS rules cited in running text (`UAS.OPEN.020(1)`, `AMC1 UAS.STS-01.030`)
+  are detected as cross-references (UAS: 2 references before, 135 now, 132
+  resolved). A citation such as "AMC1 UAS.OPEN.020(5)(c)" resolves to the
+  AMC designated by the whole list ("AMC1 UAS.OPEN.020(5)(c) and (d), …").
+- Search covers footnote text: a word that appears only in a footnote
+  finds the topic citing it (37 UAS topics have such footnotes).
+
+### Removed
+
+- `uv.lock`: last regenerated for 0.2.1, and neither pip nor `uv pip`
+  reads it.
+
 ## [0.5.3] - 2026-12-08
 
 ### Fixed
