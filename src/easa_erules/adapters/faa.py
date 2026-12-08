@@ -274,8 +274,11 @@ class FaaEcfrAdapter(RegulationAdapter):
         tag = elem.tag
         if tag == "HEAD":
             return 0
-        if tag in ("DIV6", "DIV7"):
-            # The container is a topic in its own right, like the sections it holds
+        if tag in ("DIV6", "DIV7", "DIV9"):
+            # The container is a topic in its own right, like the sections it
+            # holds. DIV9 is an appendix ("Appendix A to Part 23—Instructions
+            # for Continued Airworthiness"): without this its heading was lost
+            # and its paragraphs landed under the part with no title.
             return 1 + self._parse_container(elem, parent)
         if tag == "DIV8":
             self._parse_section(elem, parent)
@@ -350,6 +353,9 @@ class FaaEcfrAdapter(RegulationAdapter):
         section = RegulationSection()
         section.title = _clean(self._head_text(elem))
         citation = self._citation(elem)
+        if elem.tag == "DIV9" and elem.get("N"):
+            # "Appendix A to Part 23", as the CFR cites it
+            citation = elem.get("N", "")
         section.designation = citation.replace("§", "").strip()
         section.level = 1 if elem.tag == "DIV6" else 2
         parent.add_child(section)

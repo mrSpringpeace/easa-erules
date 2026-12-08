@@ -32,8 +32,8 @@ Scope: EASA only. This is NOT a source for the FAA certification basis
 (14 CFR Part 23, Part 22 / MOSAIC, FAA ACs). CS material may be offered as
 comparative context, but say so explicitly.
 
-Every result carries `schema_version` and `status`; results that read a
-document also carry `source` and `warnings`, and failures carry `error`.
+Every result carries `schema_version`, `status` and `warnings`; results that
+read a document also carry `source`, and failures carry `error`.
 `status: no_match` means this document, at this amendment, returned nothing —
 it is NOT evidence that a requirement does not exist. Never quote a requirement
 without the `designation` and `amendment` from the `source` block.

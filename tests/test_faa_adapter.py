@@ -205,3 +205,30 @@ def test_live_ecfr_fetch_and_query(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert hits["status"] == "ok"
     assert hits["hits"]
     assert all(h["designation"].startswith("14 CFR 23.") for h in hits["hits"])
+
+
+ECFR_APPENDIX_SAMPLE = """<?xml version="1.0"?>
+<DIV5 N="23" TYPE="PART">
+<DIV8 N="23.2000" TYPE="SECTION" hierarchy_metadata="{&quot;citation&quot;:&quot;14 CFR 23.2000&quot;}">
+<HEAD>&#xA7; 23.2000 Applicability and definitions.</HEAD>
+<P>(a) This part prescribes airworthiness standards.</P>
+</DIV8>
+<DIV9 N="Appendix A to Part 23" TYPE="APPENDIX">
+<HEAD>Appendix A to Part 23&#x2014;Instructions for Continued Airworthiness</HEAD>
+<HD1>A23.1 General.</HD1>
+<P>(a) This appendix specifies requirements for Instructions.</P>
+</DIV9>
+</DIV5>
+"""
+
+
+def test_appendix_keeps_its_heading(tmp_path: Path):
+    """Regression: DIV9 appendices lost their heading; text landed untitled."""
+    path = tmp_path / "far-23.xml"
+    path.write_text(ECFR_APPENDIX_SAMPLE, encoding="utf-8")
+    payload = api.extract_rule(str(path), "Appendix A to Part 23")
+    assert payload["status"] == "ok"
+    rule = payload["rule"]
+    assert rule["title"] == "Appendix A to Part 23—Instructions for Continued Airworthiness"
+    texts = [p.get("text") for p in rule["content"] if p.get("type") == "paragraph"]
+    assert "(a) This appendix specifies requirements for Instructions." in texts

@@ -83,9 +83,12 @@ class ToolError(Exception):
         self.details = details
 
     def to_dict(self) -> dict[str, Any]:
+        # "warnings" is always present, as in every other result, so a
+        # consumer can read it without checking the status first.
         payload: dict[str, Any] = {
             "schema_version": SCHEMA_VERSION,
             "status": self.status.value,
+            "warnings": [],
             "error": {"message": self.message},
         }
         if self.details:

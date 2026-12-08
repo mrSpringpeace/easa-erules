@@ -213,7 +213,45 @@ def _render_topic(renderer: JSONRenderer, node: Node) -> dict[str, Any]:
         "metadata": node.metadata,
         "content": [renderer._render_node(child) for child in node.children],
         "references": _outgoing_references(node),
+        "footnotes": _footnotes(node),
     }
+
+
+def _parts(node: Node) -> list[Node]:
+    """Children, plus the cells of a table (kept in headers/rows, not children)."""
+    out = list(node.children)
+    if isinstance(node, TableNode):
+        for row in [*node.headers, *node.rows]:
+            for cell in row:
+                out.extend(cell if isinstance(cell, list) else [cell])
+    return out
+
+
+def _footnotes(node: Node) -> list[dict[str, Any]]:
+    """Footnotes cited in this topic's own text, in citation order.
+
+    ``marker`` is what the text shows ("[^3]", counted in document order; empty
+    when the document prints its own mark). Nested topics keep theirs.
+    """
+    found: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    def walk(current: Node) -> None:
+        for child in _parts(current):
+            if isinstance(child, _TOPIC_TYPES):
+                continue
+            meta = child.metadata or {}
+            note_id = meta.get("footnote_id")
+            if note_id is not None and note_id not in seen:
+                seen.add(note_id)
+                found.append({
+                    "marker": getattr(child, "text", "") or "",
+                    "text": meta.get("footnote", ""),
+                })
+            walk(child)
+
+    walk(node)
+    return found
 
 
 def _outgoing_references(node: Node) -> list[dict[str, Any]]:
@@ -228,7 +266,7 @@ def _outgoing_references(node: Node) -> list[dict[str, Any]]:
     own = {node.id, getattr(node, "erules_id", "") or "", getattr(node, "designation", "") or ""} - {""}
 
     def walk(current: Node) -> None:
-        for child in current.children:
+        for child in _parts(current):
             if isinstance(child, _TOPIC_TYPES):
                 continue
             if isinstance(child, InternalReferenceNode) and (

@@ -199,6 +199,7 @@ class MarkdownRenderer:
         # Render children
         for child in rule.children:
             self._render_node(child, buf, level=2)
+        self._write_footnotes(rule, buf)
 
         self.output_files[filename] = buf.getvalue()
         self._active_asset_prefix = self.asset_prefix
@@ -221,11 +222,23 @@ class MarkdownRenderer:
 
         for child in section.children:
             self._render_node(child, buf, level=heading_level + 1)
+        self._write_footnotes(section, buf)
 
         self.output_files[filename] = buf.getvalue()
         self._active_asset_prefix = self.asset_prefix
 
         index_buf.write(f"- [{section.designation}: {section.title}]({md_link_target(filename)})\n")
+
+    def _write_footnotes(self, topic: Node, buf: StringIO) -> None:
+        """Footnote definitions for the "[^n]" markers in a topic's own text."""
+        from .json import _footnotes
+
+        notes = [n for n in _footnotes(topic) if n["marker"]]
+        if not notes:
+            return
+        for note in notes:
+            buf.write(f"{note['marker']}: {note['text']}\n")
+        buf.write("\n")
 
     def _render_node(self, node: Node, buf: StringIO, level: int = 1) -> None:
         """Dispatch rendering based on node type."""
@@ -246,6 +259,7 @@ class MarkdownRenderer:
         buf.write(f"{'#' * heading_level} {node.designation}: {node.title}\n\n")
         for child in node.children:
             self._render_node(child, buf, level + 1)
+        self._write_footnotes(node, buf)
 
     def _render_requirement(self, node: RegulationRequirement, buf: StringIO, level: int) -> None:
         heading_level = min(level, 6)
@@ -254,6 +268,7 @@ class MarkdownRenderer:
             buf.write(f"**ERules ID:** {node.erules_id}\n\n")
         for child in node.children:
             self._render_node(child, buf, level + 1)
+        self._write_footnotes(node, buf)
 
     def _render_guidance(self, node: GuidanceNode, buf: StringIO, level: int) -> None:
         heading_level = min(level, 6)
@@ -262,6 +277,7 @@ class MarkdownRenderer:
             buf.write(f"**ERules ID:** {node.erules_id}\n\n")
         for child in node.children:
             self._render_node(child, buf, level + 1)
+        self._write_footnotes(node, buf)
 
     def _render_acceptable_means_of_compliance(self, node: AcceptableMeansOfComplianceNode, buf: StringIO, level: int) -> None:
         heading_level = min(level, 6)
@@ -270,6 +286,7 @@ class MarkdownRenderer:
             buf.write(f"**ERules ID:** {node.erules_id}\n\n")
         for child in node.children:
             self._render_node(child, buf, level + 1)
+        self._write_footnotes(node, buf)
 
     def _render_paragraph(self, node: ParagraphNode, buf: StringIO, level: int) -> None:
         # First render inline children (text content)

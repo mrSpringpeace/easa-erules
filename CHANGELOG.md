@@ -30,6 +30,23 @@ All notable changes to this project will be documented in this file.
     Tracked deletions stay out.
 - `extract` and `refs` accept a designation as the text prints it:
   "CS-VLA 725" finds CS-VLA.725 instead of returning `no_match`.
+- Footnotes were skipped: the reference in the text vanished and
+  `footnotes.xml` was never read, so 194 footnotes (188 in the UAS rules,
+  e.g. Official Journal references) were nowhere in the output. The text now
+  keeps a marker `[^n]` (n counts footnotes in document order; the PDF may
+  restart numbering on each page), `extract` lists each rule's footnotes
+  under `footnotes`, and Markdown export writes `[^n]: …` definitions. A
+  footnote with its own printed mark ("*") keeps that mark.
+- The reference detector merged footnote markers and equations into the
+  surrounding text and lost what they were; text with metadata now stays
+  separate.
+- `extract` `references` and `footnotes` now include those in table cells.
+- eCFR appendices (`DIV9`, e.g. "Appendix A to Part 23—Instructions for
+  Continued Airworthiness") lost their heading; they are now titled sections
+  that `extract` finds by "Appendix A to Part 23".
+- `versions` on a document with nothing downloaded returned `ok` with an
+  empty list; it now returns `not_cached` (exit 3) with the fetch hint.
+- Error results now carry `warnings` (empty) like every other result.
 
 ### Changed
 
@@ -38,7 +55,8 @@ All notable changes to this project will be documented in this file.
   not try or cite paragraph numbers known from another code. Seen in a
   Claude Code test that answered "CS-VLA has no pressurized-cabin
   requirements" and cited CS-23 paragraphs no tool returned. The envelope
-  description now matches failures, which carry `error` rather than `source`.
+  description now matches the results: failures carry `error` and
+  `warnings`, not `source`.
 
 - `publish.yml` lists each release in the MCP Registry after the PyPI upload
   (job `mcp-registry`: GitHub OIDC login, `mcp-publisher` v1.8.23 pinned and

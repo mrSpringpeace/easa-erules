@@ -20,6 +20,16 @@
       </Relationships>
     </pkg:xmlData>
   </pkg:part>
+  <pkg:part pkg:name="/word/footnotes.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml">
+    <pkg:xmlData>
+      <w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+        <w:footnote w:type="separator" w:id="0"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>
+        <w:footnote w:type="continuationSeparator" w:id="1"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>
+        <w:footnote w:id="2"><w:p><w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r><w:r><w:tab/></w:r><w:r><w:t>OJ L 212, 22.8.2018, p. 1.</w:t></w:r></w:p></w:footnote>
+        <w:footnote w:id="3"><w:p><w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:t>*</w:t></w:r><w:r><w:tab/></w:r><w:r><w:t>Not applicable to class C0.</w:t></w:r></w:p></w:footnote>
+      </w:footnotes>
+    </pkg:xmlData>
+  </pkg:part>
   <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml" pkg:padding="512">
     <pkg:xmlData>
       <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -91,6 +101,14 @@
               <w:smartTag w:uri="urn:test" w:element="place"><w:r><w:t>Cologne</w:t></w:r></w:smartTag>
               <w:ins w:id="1" w:author="EASA"><w:r><w:t xml:space="preserve"> inserted</w:t></w:r></w:ins>
               <w:del w:id="2" w:author="EASA"><w:r><w:delText xml:space="preserve"> deleted</w:delText></w:r></w:del>
+              <w:r><w:t>.</w:t></w:r>
+            </w:p>
+            <!-- footnotes: a numbered one, and one with its own printed mark -->
+            <w:p>
+              <w:r><w:t>Regulation (EU) 2018/1139</w:t></w:r>
+              <w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="2"/></w:r>
+              <w:r><w:t xml:space="preserve"> applies</w:t></w:r>
+              <w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:customMarkFollows="1" w:id="3"/><w:t>*</w:t></w:r>
               <w:r><w:t>.</w:t></w:r>
             </w:p>
           </erules:topic>

@@ -351,7 +351,32 @@ def test_inline_content_keeps_its_text():
         "n=1+(ρ_0Va)/(Mg/S)",
         "See UAS.STS-02.030; ARC-d → ARC-c.",
         "☒ Low; Cologne inserted.",
+        "Regulation (EU) 2018/1139[^1] applies*.",
     ]
+
+
+def test_footnotes_travel_with_the_rule():
+    """Footnote markers stay in the text and their bodies come with extract.
+
+    Regression: footnote references were skipped and footnotes.xml was never
+    read, so 194 footnotes (188 in the UAS rules) were nowhere in the output.
+    """
+    from easa_erules import api
+    from easa_erules.input.package import OpcPackage
+    from easa_erules.parser.document import EasaDocumentParser
+    from easa_erules.render.markdown import render_markdown
+
+    fixture = "tests/fixtures/inline-content.xml"
+    rule = api.extract_rule(fixture, "CS-TEST.335")["rule"]
+    assert rule["footnotes"] == [
+        {"marker": "[^1]", "text": "OJ L 212, 22.8.2018, p. 1."},
+        # The document prints its own mark ("*"), so no marker is added.
+        {"marker": "", "text": "Not applicable to class C0."},
+    ]
+
+    doc = EasaDocumentParser(OpcPackage.from_file(fixture)).parse().document
+    markdown = "".join(render_markdown(doc).values())
+    assert "[^1]: OJ L 212, 22.8.2018, p. 1." in markdown
 
 
 def test_extract_and_refs_accept_the_printed_designation():

@@ -266,11 +266,42 @@ class ParagraphParser:
                 text_parts.append("-")
             elif local == "sym":
                 text_parts.append(_symbol_char(child))
+            elif local == "footnoteReference":
+                self._emit_run_text("".join(text_parts), formatting, parent)
+                text_parts = []
+                self._add_footnote_marker(child, parent)
             elif local == "drawing":
                 # Inline drawing in run
                 self._parse_drawing(child, parent)
 
-        full_text = "".join(text_parts)
+        self._emit_run_text("".join(text_parts), formatting, parent)
+
+    def _add_footnote_marker(self, elem: etree._Element, parent: Any) -> None:
+        """Marker "[^n]" where a footnote is cited; its text rides along.
+
+        ``n`` counts footnotes in document order. It is not necessarily the
+        number the PDF prints: EAR documents restart footnote numbering on
+        every page. The Markdown-style "[^n]" says "footnote" without
+        pretending to be the printed mark.
+
+        With ``customMarkFollows`` the document prints its own mark (e.g. "*")
+        in the next run, so no marker is added, only the footnote text.
+        """
+        note_id = elem.get(qname(W, "id")) or ""
+        footnotes = getattr(self.parser, "footnotes", {}) or {}
+        custom = elem.get(qname(W, "customMarkFollows")) in ("1", "true", "on")
+        if custom:
+            node = TextNode(text="")
+        else:
+            number = self.parser.footnote_number(note_id)
+            node = TextNode(text=f"[^{number}]")
+            node.metadata["footnote_number"] = number
+        node.metadata["footnote_id"] = note_id
+        node.metadata["footnote"] = footnotes.get(note_id, "")
+        parent.add_child(node)
+
+    def _emit_run_text(self, full_text: str, formatting: dict, parent: Any) -> None:
+        """Add a run's text, split on references where it is plain text."""
         if not full_text:
             return
 

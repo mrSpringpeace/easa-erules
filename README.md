@@ -129,8 +129,10 @@ without guessing:
 
 `extract` returns a rule, AMC or GM in one shape: `type`, `rule`
 (designation), `title`, `metadata`, `content` (the text as AST nodes; each
-paragraph carries its plain `text`) and `references` (cross-references
-written in that text).
+paragraph carries its plain `text`), `references` (cross-references
+written in that text) and `footnotes` (`marker` as it appears in the text,
+e.g. `[^1]`, and the footnote `text`). Word equations appear as one line of
+text, e.g. `n=1+(ρ_0Va)/(Mg/S)`.
 
 | `status` | exit | Meaning |
 |----------|------|---------|
@@ -155,10 +157,11 @@ issue are never silently `null`: when they cannot be established the field reads
   cs-vla/
     source.xml                 # latest convenience copy
     meta.yaml
+    search.sqlite              # index for queries without a pinned version
     versions/<slug>/
       source.xml
       meta.yaml                # sha256, download_url, retrieved_at, …
-      search.sqlite            # schema v2; isolated per amendment
+      search.sqlite            # schema v2; index for queries pinned to this version
       original.zip
 ```
 

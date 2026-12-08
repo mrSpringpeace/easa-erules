@@ -309,8 +309,10 @@ def list_cached_versions(
     except KeyError as exc:
         raise ToolError(Status.ERROR, f"Unknown document: {doc_id}", source=doc_id) from exc
     records = list_cached_version_records(key, verify_integrity=verify_integrity)
+    # An empty inventory is "not downloaded", not "ok with nothing in it":
+    # an agent reading ok + [] could take it as "this document has no versions".
     return envelope(
-        Status.OK,
+        Status.OK if records else Status.NOT_CACHED,
         document_id=key,
         verify_integrity=verify_integrity,
         versions=[item.to_dict() for item in records],

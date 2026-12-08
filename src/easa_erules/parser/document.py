@@ -151,6 +151,21 @@ class EasaDocumentParser:
         self.source_topic_count = 0
         self._element_handlers: dict[str, callable] = {}
 
+        # Footnote id → text, and the number Word prints for each, assigned in
+        # order of first citation as Word does.
+        from .footnotes import load_footnotes
+
+        self.footnotes: dict[str, str] = (
+            load_footnotes(package, self.doc_part) if self.doc_part else {}
+        )
+        self._footnote_numbers: dict[str, int] = {}
+
+    def footnote_number(self, note_id: str) -> int:
+        """The printed number of a footnote (1, 2, …), by first citation."""
+        if note_id not in self._footnote_numbers:
+            self._footnote_numbers[note_id] = len(self._footnote_numbers) + 1
+        return self._footnote_numbers[note_id]
+
     def parse(self) -> ParseResult:
         """Parse the entire document into a RegulationDocument AST."""
         if not self.doc_part:

@@ -41,6 +41,23 @@ def test_list_cached_versions_is_local_and_explicit(tmp_path: Path, monkeypatch:
     assert payload["versions"][0]["integrity"]["state"] == "ok"
 
 
+def test_empty_inventory_is_not_cached(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Nothing downloaded is "not_cached", not "ok" with an empty list."""
+    monkeypatch.setenv("EASA_ERULES_CACHE", str(tmp_path))
+    payload = api.list_cached_versions("cs-vla")
+    assert payload["status"] == "not_cached"
+    assert payload["versions"] == []
+    assert payload["hint"]
+
+
+def test_errors_carry_warnings_like_every_result():
+    from easa_erules.contract import Status, ToolError
+
+    payload = ToolError(Status.ERROR, "Unknown source: x").to_dict()
+    assert payload["warnings"] == []
+    assert payload["status"] == "error"
+
+
 def test_remote_versions_are_newest_first(monkeypatch: pytest.MonkeyPatch):
     class FakeResolver:
         def __enter__(self):

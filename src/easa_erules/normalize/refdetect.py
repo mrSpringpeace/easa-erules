@@ -184,7 +184,9 @@ def detect_text_references(root: Any, *, authority: str = "") -> int:
             buffer.clear()
 
         for child in children:
-            if isinstance(child, TextNode):
+            # A text node with metadata (footnote marker, equation) is not
+            # plain text: merging it would drop the metadata with it.
+            if isinstance(child, TextNode) and not child.metadata:
                 buffer.append(child.text or "")
                 continue
             flush()
