@@ -219,6 +219,38 @@ def _build_server() -> Any:
         )
 
     @server.tool()
+    async def diff_regulation(
+        regulation: str,
+        from_version: str,
+        to_version: str | None = None,
+        rule: str | None = None,
+        changes: list[str] | None = None,
+        limit: int = 100,
+        offset: int = 0,
+        fetch: bool = False,
+    ) -> dict[str, Any]:
+        """What changed between two versions (slugs from list_cached_versions).
+
+        Without `rule`: topics added, removed or changed, designations and
+        flags only, with counts in `summary`. With `rule`: that topic's
+        changed blocks (old and new text). `formatting_changed` means the
+        wording is the same; `stamps_only` means only lines such as
+        "[Amdt 23/6]" or "ED Decision ..." changed. `source` holds
+        provenance for both sides as `from` and `to`; cite both.
+        """
+        return await async_guard(
+            api.diff_regulation,
+            regulation,
+            from_version,
+            to_version,
+            rule=rule,
+            changes=changes,
+            limit=limit,
+            offset=offset,
+            auto_fetch=fetch,
+        )
+
+    @server.tool()
     async def fetch_regulation(
         doc_id: str,
         version: str | None = None,

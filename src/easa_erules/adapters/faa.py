@@ -187,13 +187,16 @@ class FaaEcfrAdapter(RegulationAdapter):
             yaml.dump(meta, allow_unicode=True, sort_keys=False), encoding="utf-8"
         )
 
-        # Convenience "latest" copy at the document root, as the EASA branch does
-        doc_dir = document_cache_dir(entry["id"], cache_root)
-        (doc_dir / "source.xml").write_bytes(payload)
-        (doc_dir / "meta.yaml").write_text(
-            (vdir / "meta.yaml").read_text(encoding="utf-8"), encoding="utf-8"
-        )
-        (doc_dir / "latest").write_text(on_date + "\n", encoding="utf-8")
+        # Convenience "latest" copy at the document root, as the EASA branch
+        # does, and like it only for an unpinned fetch: fetching an older date
+        # for a comparison moved "latest" back to that date (seen 2026-12-08).
+        if version is None:
+            doc_dir = document_cache_dir(entry["id"], cache_root)
+            (doc_dir / "source.xml").write_bytes(payload)
+            (doc_dir / "meta.yaml").write_text(
+                (vdir / "meta.yaml").read_text(encoding="utf-8"), encoding="utf-8"
+            )
+            (doc_dir / "latest").write_text(on_date + "\n", encoding="utf-8")
         return source_path
 
     # --- parse -------------------------------------------------------------

@@ -33,9 +33,10 @@ Use **easa-erules** whenever a task needs authoritative EASA Easy Access Rules c
 3. Known rule id: `easa-erules extract <id> <RULE> --format json`.
 4. Subject search: `easa-erules query <id> "<terms>" --json`.
 5. Cross-refs: `easa-erules refs <id> <RULE> --json`.
-6. Full local tree only when needed: `easa-erules convert <id> -o ./out --split`.
-7. After full convert: `easa-erules validate ./out`.
-8. Base interpretation only on returned source content.
+6. Changes between amendments: `easa-erules diff <id> --from <slug> --to <slug> --json`, then `--rule <RULE>` for the text; cite both `source.from` and `source.to`.
+7. Full local tree only when needed: `easa-erules convert <id> -o ./out --split`.
+8. After full convert: `easa-erules validate ./out`.
+9. Base interpretation only on returned source content.
 
 ## Reading the output
 

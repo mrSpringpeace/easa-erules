@@ -1015,6 +1015,159 @@ def rule_references(
     )
 
 
+#: Changes listed when the caller does not ask for specific ones.
+DIFF_DEFAULT_CHANGES = ("added", "removed", "changed")
+_DIFF_CHANGES = {"added", "removed", "changed", "unchanged"}
+
+
+def diff_regulation(
+    source: str,
+    from_version: str,
+    to_version: str | None = None,
+    *,
+    rule: str | None = None,
+    changes: list[str] | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+    auto_fetch: bool = False,
+) -> dict[str, Any]:
+    """What changed between two versions of one publication.
+
+    Without *rule*: every topic that was added, removed or changed (pick with
+    *changes*), designations only, plus counts over the whole document. With
+    *rule*: that one topic, paired across both versions, with its changed
+    blocks. *limit*/*offset* page the topic list, or with *rule* the block
+    changes. *to_version* defaults to the latest cached version.
+    """
+    from .diff import compare_documents, find_entries, summarize
+
+    wanted = list(changes) if changes else list(DIFF_DEFAULT_CHANGES)
+    unknown = sorted(set(wanted) - _DIFF_CHANGES)
+    if unknown:
+        raise ToolError(
+            Status.ERROR,
+            f"Unknown change kind(s): {', '.join(unknown)}. "
+            f"Use: {', '.join(sorted(_DIFF_CHANGES))}.",
+            source=source,
+        )
+    if limit is not None and limit < 1:
+        raise ToolError(Status.ERROR, "limit must be at least 1.", source=source)
+    offset = max(0, int(offset or 0))
+
+    from .sources.registry import resolve_source_id
+
+    try:
+        resolve_source_id(source)
+    except KeyError:
+        # A file path names one version; --from/--to would be ignored.
+        if Path(source).exists():
+            raise ToolError(
+                Status.ERROR,
+                "diff compares two cached versions of a catalog publication: pass "
+                "its id (see 'easa-erules list'), not a file path.",
+                source=source,
+            ) from None
+        raise ToolError(
+            Status.ERROR,
+            f"Unknown source: {source}. Run 'easa-erules list' to see the catalog.",
+            source=source,
+        ) from None
+
+    if to_version is None:
+        cached = list_cached_versions(source)["versions"]
+        if cached and not any(v.get("is_latest_pointer") for v in cached):
+            # Every version was fetched pinned, so none is "the latest";
+            # resolving would report the regulation as not cached at all.
+            raise ToolError(
+                Status.ERROR,
+                "No cached version is marked latest; pass the newer version "
+                "explicitly (--to). Cached: "
+                + ", ".join(v["version_slug"] for v in cached),
+                source=source,
+            )
+
+    old_result, old_path = parse_source(source, version=from_version, auto_fetch=auto_fetch)
+    new_result, new_path = parse_source(source, version=to_version, auto_fetch=auto_fetch)
+    old_prov = provenance_for(source, old_path, old_result.document)
+    new_prov = provenance_for(source, new_path, new_result.document)
+    old_sha, new_sha = old_prov.to_dict().get("sha256"), new_prov.to_dict().get("sha256")
+    if old_path.resolve() == new_path.resolve() or (old_sha and old_sha == new_sha):
+        # Also two slugs holding the same download, and "--to" left at the
+        # latest when the latest is the --from version.
+        raise ToolError(
+            Status.ERROR,
+            "Both sides are the same publication (identical source bytes); "
+            "pass two different versions. 'easa-erules versions <id>' lists them.",
+            source=source,
+            from_version=old_prov.to_dict().get("version_slug"),
+            to_version=new_prov.to_dict().get("version_slug"),
+            sha256=old_sha,
+        )
+    warnings = list(dict.fromkeys([*old_prov.warnings, *new_prov.warnings]))
+    sources = {"from": old_prov.to_dict(), "to": new_prov.to_dict()}
+
+    entries = compare_documents(old_result, new_result)
+    summary = summarize(entries)
+
+    def page_of(items: list[Any]) -> tuple[list[Any], dict[str, Any]]:
+        end = len(items) if limit is None else offset + limit
+        taken = items[offset:end]
+        return taken, {
+            "offset": offset,
+            "returned": len(taken),
+            "total": len(items),
+            "next_offset": end if end < len(items) else None,
+        }
+
+    if rule:
+        found = find_entries(
+            entries,
+            find_rules(old_result.document, rule),
+            find_rules(new_result.document, rule),
+        )
+        entry = found[0] if found else None
+        extra: dict[str, Any] = {}
+        if len(found) > 1:
+            # Several topics share this designation; the first is shown and
+            # the others are named so the caller can ask by id.
+            warnings.append("ambiguous_rule")
+            extra["candidates"] = [e.summary() for e in found]
+        if entry is None:
+            return envelope(
+                Status.NO_MATCH,
+                source=sources,
+                warnings=warnings,
+                query=rule,
+                summary=summary,
+                topic=None,
+            )
+        ops, page = page_of(entry.ops)
+        if page["next_offset"] is not None:
+            warnings.append("content_truncated")
+        return envelope(
+            Status.OK,
+            source=sources,
+            warnings=warnings,
+            query=rule,
+            summary=summary,
+            topic={**entry.summary(), "blocks": ops},
+            page=page,
+            **extra,
+        )
+
+    listed = [entry.summary() for entry in entries if entry.change in wanted]
+    topics, page = page_of(listed)
+    return envelope(
+        Status.OK,
+        source=sources,
+        warnings=warnings,
+        changes=wanted,
+        summary=summary,
+        topics=topics,
+        page=page,
+    )
+
+
 def query_regulation(
     source: str,
     text: str = "",

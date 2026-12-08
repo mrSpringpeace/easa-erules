@@ -207,6 +207,51 @@ Provenance comes from the `meta.yaml` written by `fetch`. An ad-hoc local file
 has no sidecar, so its integrity is computed from the bytes on disk and its
 version fields fall back to whatever the document states.
 
+### `diff`: two sides, two provenance blocks
+
+`diff` reads two versions, so its `source` holds both: `source.from` and
+`source.to`, each the usual provenance block. Cite both.
+
+Topics are paired by ERulesId (EASA keeps it across amendments), then by
+designation; sections without a designation then by title under the same parent
+(`title`), title under the same parent label such as "SUBPART K"
+(`title_in_parent`), title alone (`title_anywhere`, when the parent was renamed), the rule
+number the title opens with (`title_number`, "21.A.91 …" when the wording of
+the title changed) and finally title plus identical text (`title_and_text`).
+Every step pairs only keys that are unique on both sides. Nothing is paired by
+text similarity: an unpaired topic is `removed` on one side and `added` on the
+other. Each listed topic carries `change` (`added`, `removed`, `changed`,
+`unchanged`), `match` (which key paired it) and `flags`:
+
+| Flag | Meaning |
+|------|---------|
+| `text_changed` | The wording changed |
+| `stamps_only` | Only provenance lines changed ("[Amdt 23/6]", "ED Decision 2017/013/R") |
+| `formatting_changed` | Same words, split or styled differently (paragraph → heading, one paragraph → three) |
+| `renamed` | The designation changed (same ERulesId) |
+| `title_changed` | The title changed |
+| `moved` | The topic sits under another section |
+| `occurrences_changed` | A repeated item is printed a different number of times |
+
+Without `--rule` the list carries designations only; `summary` counts every
+topic. With `--rule` the topic carries `blocks`: each changed range with the old
+(`from`) and new (`to`) blocks, and for replaced wording `words`, the changed
+word runs. Text is compared block by block (heading, paragraph, table row,
+figure, footnote), whitespace-insensitively; figures compare by image hash.
+Footnote markers are compared without their number: they count through the
+whole document, so one footnote added early renumbers every later one. The
+footnote wording is a block of its own and is compared.
+`--limit`/`--offset` page the topic list, or with `--rule` the changed blocks.
+When a designation names several topics (Part-21 prints "GM NO 1" under many
+rules), `--rule` shows the first, warns `ambiguous_rule` and lists all of them
+under `candidates`; ask again with a candidate's `id`.
+
+`error` (exit 1) when both sides are the same publication (identical bytes,
+including two slugs of one download), when the source is a file path rather than
+a catalog id, or when `--to` is left out and no cached version is marked latest
+(every version was fetched with `--version`): the message lists the cached
+versions.
+
 ### `status` and exit codes
 
 | `status` | exit | Meaning |
@@ -241,6 +286,7 @@ agent pipeline goes quietly wrong.
 | `extract <id\|path> <RULE>` | Single rule (prefer `--format json`) |
 | `query <id\|path> "terms"` | Filtered/paginated FTS5 search or filter-only browse |
 | `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph; with a standard (`"ASTM F2245"`) every topic citing it |
+| `diff <id> --from SLUG [--to SLUG]` | Topics added, removed and changed between two cached versions; `--rule` for one topic's text changes |
 | `validate DIR` | Check a conversion output directory |
 
 MCP server (optional extra): `easa-erules-mcp` exposes the catalog, local and

@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `diff`: what changed between two cached versions of a publication
+  (CLI `easa-erules diff <id> --from <slug> --to <slug>`, `api.diff_regulation`,
+  MCP `diff_regulation`). Lists topics added, removed and changed with flags
+  (`text_changed`, `stamps_only`, `formatting_changed`, `renamed`,
+  `title_changed`, `moved`); `--rule` gives one topic's changed blocks with the
+  old and new text. Topics pair by ERulesId, then designation, never by text
+  similarity. `source` carries `from` and `to` provenance.
+
+### Fixed
+- FAA: fetching an older eCFR date (`fetch far-23 --version 2024-01-02`) moved
+  the cache's "latest" copy back to that date. Like the EASA branch, only an
+  unpinned fetch updates it now.
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed

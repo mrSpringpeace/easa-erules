@@ -28,6 +28,7 @@ EXPECTED_TOOLS = {
     "query_regulation",
     "rule_references",
     "fetch_regulation",
+    "diff_regulation",
 }
 
 
@@ -102,3 +103,35 @@ def test_rule_context_matches_library_result(server: Any):
         str(FIXTURE), version="fixture", designation="CS-VLA.303"
     )
     assert via_mcp == direct
+
+
+def test_diff_matches_the_library_result(
+    server: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    import hashlib
+
+    import yaml
+
+    monkeypatch.setenv("EASA_ERULES_CACHE", str(tmp_path))
+    api.clear_memory_cache()
+    base = FIXTURE.read_bytes()
+    for slug, data in (("amendment-1", base), ("amendment-2", base.replace(b"1.5", b"2.0"))):
+        directory = tmp_path / "cs-vla" / "versions" / slug
+        directory.mkdir(parents=True)
+        (directory / "source.xml").write_bytes(data)
+        (directory / "meta.yaml").write_text(
+            yaml.safe_dump(
+                {
+                    "document": "cs-vla",
+                    "version": {"label": slug, "slug": slug},
+                    "integrity": {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)},
+                }
+            ),
+            encoding="utf-8",
+        )
+    args = {"regulation": "cs-vla", "from_version": "amendment-1", "to_version": "amendment-2"}
+    via_mcp = _call(server, "diff_regulation", args)
+    direct = api.diff_regulation("cs-vla", "amendment-1", "amendment-2", limit=100)
+    api.clear_memory_cache()
+    assert via_mcp == direct
+    assert via_mcp["summary"]["changed"] == 1

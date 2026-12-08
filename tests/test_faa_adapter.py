@@ -232,3 +232,33 @@ def test_appendix_keeps_its_heading(tmp_path: Path):
     assert rule["title"] == "Appendix A to Part 23—Instructions for Continued Airworthiness"
     texts = [p.get("text") for p in rule["content"] if p.get("type") == "paragraph"]
     assert "(a) This appendix specifies requirements for Instructions." in texts
+
+
+def test_pinned_fetch_leaves_latest_alone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Fetching an older date (for a diff) must not move "latest" back."""
+    import httpx
+
+    class FakeClient:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+
+        def __enter__(self) -> FakeClient:
+            return self
+
+        def __exit__(self, *exc: Any) -> None:
+            return None
+
+        def get(self, url: str) -> httpx.Response:
+            body = ECFR_SAMPLE.replace("normal category airplanes.", url[-30:])
+            return httpx.Response(200, content=body.encode(), request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "Client", FakeClient)
+    adapter = FaaEcfrAdapter()
+    monkeypatch.setattr(adapter, "latest_issue_date", lambda source_id: "2026-09-15")
+    adapter.fetch("far-23", cache_root=tmp_path)
+    doc_dir = tmp_path / "far-23"
+    latest_bytes = (doc_dir / "source.xml").read_bytes()
+    adapter.fetch("far-23", version="2024-01-02", cache_root=tmp_path)
+    assert (doc_dir / "latest").read_text(encoding="utf-8").strip() == "2026-09-15"
+    assert (doc_dir / "source.xml").read_bytes() == latest_bytes
+    assert (doc_dir / "versions" / "2024-01-02" / "source.xml").is_file()

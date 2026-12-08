@@ -19,6 +19,9 @@ from .api import (
     delete_cached_version as api_delete_cached_version,
 )
 from .api import (
+    diff_regulation as api_diff_regulation,
+)
+from .api import (
     document_key as _document_key,
 )
 from .api import (
@@ -621,6 +624,122 @@ def refs(
     console.print(node.to_text_tree())
     if node.title:
         console.print(f"[dim]{node.title}[/dim]")
+
+
+@app.command()
+def diff(
+    source: str = typer.Argument(..., help="Catalog document ID or alias"),
+    from_version: str = typer.Option(..., "--from", help="Older cached version (slug)"),
+    to_version: str | None = typer.Option(
+        None, "--to", help="Newer cached version (slug); default: latest cached"
+    ),
+    rule: str | None = typer.Option(
+        None, "--rule", "-r", help="Show the block changes of one topic"
+    ),
+    changes: str = typer.Option(
+        "added,removed,changed",
+        "--changes",
+        help="Comma-separated: added, removed, changed, unchanged",
+    ),
+    limit: int | None = typer.Option(None, "--limit", help="Page size"),
+    offset: int = typer.Option(0, "--offset", help="Page start"),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable JSON"),
+    fetch_if_missing: bool = typer.Option(
+        False,
+        "--fetch",
+        help="Fetch a version from EASA if it is not in the local cache",
+    ),
+):
+    """Compare two cached versions: topics added, removed and changed."""
+    try:
+        payload = api_diff_regulation(
+            source,
+            from_version,
+            to_version,
+            rule=rule,
+            changes=[c.strip() for c in changes.split(",") if c.strip()],
+            limit=limit,
+            offset=offset,
+            auto_fetch=fetch_if_missing,
+        )
+    except ToolError as exc:
+        _fail(exc, json_out)
+    status = Status(payload["status"])
+    if json_out:
+        _emit(payload, status)
+        return
+    _print_diff(payload)
+    code = exit_code(status)
+    if code:
+        raise typer.Exit(code)
+
+
+def _version_label(prov: dict[str, Any]) -> str:
+    parts = [prov.get("amendment"), prov.get("issue")]
+    label = " / ".join(p for p in parts if p and p != "unknown")
+    return label or prov.get("version_slug") or "?"
+
+
+def _print_diff(payload: dict[str, Any]) -> None:
+    from rich.markup import escape
+
+    src = payload["source"]
+    console.print(
+        f"[bold]{escape(src['to'].get('designation') or src['to'].get('regulation_id', ''))}"
+        f"[/bold]: {escape(_version_label(src['from']))} -> {escape(_version_label(src['to']))}"
+    )
+    s = payload["summary"]
+    console.print(
+        f"added {s['added']}, removed {s['removed']}, changed {s['changed']} "
+        f"(of which formatting only {s['flags'].get('formatting_changed', 0)}, "
+        f"stamps only {s['flags'].get('stamps_only', 0)}), unchanged {s['unchanged']}"
+    )
+    for warning in payload.get("warnings", []):
+        console.print(f"[dim]warning: {escape(warning)}[/dim]")
+
+    def name(entry: dict[str, Any]) -> str:
+        old, new = entry.get("from") or {}, entry.get("to") or {}
+        a = old.get("designation") or old.get("title") or ""
+        b = new.get("designation") or new.get("title") or ""
+        return b if a == b or not a else (a if not b else f"{a} -> {b}")
+
+    if payload.get("query") is not None:
+        topic = payload.get("topic")
+        if topic is None:
+            console.print(
+                f"[yellow]Rule not found in either version: {escape(payload['query'])}[/yellow]"
+            )
+            return
+        flags = ", ".join(topic["flags"])
+        console.print()
+        console.print(
+            f"[bold]{escape(name(topic))}[/bold]  {topic['change']}"
+            + (f"  [dim]({escape(flags)})[/dim]" if flags else "")
+        )
+        for op in topic.get("blocks", []):
+            tag = " [dim](formatting only)[/dim]" if op.get("formatting_only") else ""
+            console.print(f"[cyan]@@ block {op['from_index']} -> {op['to_index']}[/cyan]{tag}")
+            for block in op["from"]:
+                console.print(f"[red]- {escape(block['text'])}[/red]")
+            for block in op["to"]:
+                console.print(f"[green]+ {escape(block['text'])}[/green]")
+        page = payload.get("page") or {}
+        if page.get("next_offset") is not None:
+            console.print(f"[dim]More: --offset {page['next_offset']}[/dim]")
+        return
+
+    table = Table(show_header=True, header_style="bold")
+    table.add_column("Change")
+    table.add_column("Topic")
+    table.add_column("Flags")
+    for entry in payload["topics"]:
+        flags = ", ".join(entry["flags"])
+        style = "dim" if entry["flags"] in (["formatting_changed"],) else None
+        table.add_row(entry["change"], escape(name(entry)), escape(flags), style=style)
+    console.print(table)
+    page = payload.get("page") or {}
+    if page.get("next_offset") is not None:
+        console.print(f"[dim]More: --offset {page['next_offset']}[/dim]")
 
 
 @app.command()

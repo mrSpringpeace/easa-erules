@@ -59,6 +59,19 @@ easa-erules refs cs-23 CS-23.2010 --json
 
 Use outgoing refs to pull related AMC/GM, then `extract` each target.
 
+## 4b. What changed between two amendments
+
+```bash
+easa-erules versions cs-23 --json                     # which versions are cached
+easa-erules diff cs-23 --from amendment-5 --to amendment-6 --json
+easa-erules diff cs-23 --from amendment-5 --to amendment-6 --rule "AMC1 CS-23.2130" --json
+```
+
+Start from the topic list, skip `formatting_changed` and `stamps_only` when
+only the wording matters, then ask for each topic of interest with `--rule`.
+Cite both sides: `source.from` and `source.to`. A designation can change while
+the item stays the same (`renamed`): `--rule` finds it under either name.
+
 ## 5. Bulk convert for offline reading
 
 ```bash

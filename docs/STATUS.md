@@ -16,6 +16,7 @@ for how to use the tool see the [README](../README.md) and the
 | Multi-version inventory + integrity | **Done** | Exact slugs, remote freshness/deep verify, safe deletion |
 | `extract` / `query` / `refs` | **Done** | Agent-oriented JSON; FTS5 index with invalidation |
 | Outline / rule context / assets | **Done** | Breadcrumbs, neighbours, AMC/GM map, safe fragments |
+| Amendment diff | **Done** | Pairs by ERulesId → designation → title keys, never by similarity; block + word changes; footnote numbering neutral; flags for formatting- and stamp-only changes. Invariant-checked 2026-12-08 (every topic once per side, ops rebuild the new text, reverse diff symmetric, no text lost, paging, determinism) on CS-23, CS-27, CS-29, Part-21 (3 pairs), UAS, Continuing Airworthiness, Aircrew, Air-Ops and 14 CFR 23 |
 | Search schema v2 | **Done** | Per-amendment DB, filters, facets, exact total, subtree scope |
 | Parse memory LRU | **Done** | Thread-safe, bounded to 3 document versions, explicit invalidation |
 | Validation + conversion report | **Done** | Topic count vs source; assets; duplicates; unresolved refs |
