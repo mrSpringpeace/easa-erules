@@ -336,7 +336,16 @@ class ParagraphParser:
         return node
 
     def _parse_hyperlink(self, elem: etree._Element, parent: Any) -> None:
-        """Parse a hyperlink."""
+        """Parse a hyperlink.
+
+        Only a link whose relationship resolves to a URL becomes a
+        ``HyperlinkNode``. Everything else keeps its content as ordinary runs:
+        EASA cross-references are ``<w:hyperlink w:anchor="_DxCrossRefBm…">``
+        to a bookmark, with no URL, and their text ("CS-VLA 479") is part of
+        the rule's wording. Dropping it would make a verbatim quote read
+        "requirements of  to  is shown". As runs, the text stays in the
+        paragraph and the reference passes detect it like any other citation.
+        """
         # Relationship ID (r:id is in the office document relationships namespace)
         from ..input.namespaces import OFFICE_DOC_REL
         rel_id = elem.get(f"{{{OFFICE_DOC_REL}}}id")
@@ -359,6 +368,9 @@ class ParagraphParser:
             text_node = TextNode(text=link_text)
             node.add_child(text_node)
             parent.add_child(node)
+            return
+
+        self._parse_paragraph_content(elem, parent)
 
     def _resolve_hyperlink_url(self, rel_id: str | None) -> str | None:
         """Resolve hyperlink URL via package relationships."""

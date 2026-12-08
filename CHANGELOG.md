@@ -15,6 +15,17 @@ All notable changes to this project will be documented in this file.
 - Agent cookbook: full MCP tool list, `claude mcp add` registration and the
   two-tool path (`query_regulation` → `extract_rule`).
 
+### Fixed
+
+- Cross-references written as bookmark hyperlinks (`<w:hyperlink w:anchor=…>`,
+  no URL) were dropped together with their text, so quoted rules had holes:
+  CS-VLA 726(a) read "requirements of  to  is shown … meets  except". The
+  link text now stays in the paragraph and is detected as a reference, also
+  when Word splits it across runs. Affects every EAR publication (CS-VLA 369
+  such links, CS-22 599, CS-23 313, UAS 942). A hyperlink whose relationship
+  does not resolve keeps its text as well. Search indexes built by 0.5.0 keep
+  the old text until rebuilt (`query --rebuild`) or the version changes.
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

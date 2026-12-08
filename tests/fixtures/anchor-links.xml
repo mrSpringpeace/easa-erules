@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Cross-references as the official EAR XML writes them: w:hyperlink to a
+     bookmark (w:anchor), no relationship, link text sometimes split across
+     runs. Modelled on CS-VLA 726(a), Amendment 1. -->
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/[Content_Types].xml" pkg:contentType="application/xml" pkg:padding="512">
+    <pkg:xmlData>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+      </Types>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml" pkg:padding="256">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml" pkg:padding="512">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                  xmlns:erules="http://www.easa.europa.eu/erules"
+                  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <w:body>
+          <erules:metadata>
+            <erules:id>ERULES-TEST-ANCHOR-001</erules:id>
+            <erules:title>Test Document with Anchor Cross-References</erules:title>
+            <erules:regulatorySource>CS-TEST</erules:regulatorySource>
+            <erules:regulatorySubject>Test</erules:regulatorySubject>
+            <erules:typeOfContent>Certification Specification</erules:typeOfContent>
+            <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            <erules:aircraftCategory>Aeroplanes</erules:aircraftCategory>
+            <erules:aircraftUse>Test</erules:aircraftUse>
+            <erules:applicabilityDate>2024-01-01</erules:applicabilityDate>
+          </erules:metadata>
+          <erules:topic>
+            <erules:id>CS-TEST.726</erules:id>
+            <erules:title>CS-TEST.726 Ground load dynamic tests</erules:title>
+            <erules:metadata>
+              <erules:typeOfContent>Certification Specification</erules:typeOfContent>
+              <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            </erules:metadata>
+            <w:p>
+              <w:r><w:t xml:space="preserve">(a) If compliance with the requirements of </w:t></w:r>
+              <w:hyperlink w:anchor="_DxCrossRefBm1" w:history="1">
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>CS-TEST 479</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t xml:space="preserve"> to </w:t></w:r>
+              <w:hyperlink w:anchor="_DxCrossRefBm2" w:history="1">
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>483</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t xml:space="preserve"> is shown by drop test, one drop test must meet </w:t></w:r>
+              <w:hyperlink w:anchor="_DxCrossRefBm3" w:history="1">
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>CS-TE</w:t></w:r>
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>ST 725</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t xml:space="preserve"> except as stated.</w:t></w:r>
+            </w:p>
+            <w:p>
+              <w:r><w:t xml:space="preserve">Unresolvable relationship: </w:t></w:r>
+              <w:hyperlink r:id="rId99">
+                <w:r><w:t>see the guidance</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t>.</w:t></w:r>
+            </w:p>
+          </erules:topic>
+          <erules:topic>
+            <erules:id>CS-TEST.725</erules:id>
+            <erules:title>CS-TEST.725 Limit drop tests</erules:title>
+            <erules:metadata>
+              <erules:typeOfContent>Certification Specification</erules:typeOfContent>
+              <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            </erules:metadata>
+            <w:p>
+              <w:r><w:t>This is the target rule.</w:t></w:r>
+            </w:p>
+          </erules:topic>
+        </w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+</pkg:package>

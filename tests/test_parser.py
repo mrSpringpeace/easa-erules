@@ -281,6 +281,31 @@ def test_links_external_and_internal():
     assert resolved
 
 
+def test_anchor_cross_references_keep_their_text():
+    """Bookmark hyperlinks (w:anchor, no URL) stay in the rule's wording.
+
+    Regression: CS-VLA 726(a) read "requirements of  to  is shown ... meets
+    except" because every cross-reference link was dropped with its text.
+    """
+    from easa_erules import api
+
+    fixture = "tests/fixtures/anchor-links.xml"
+    rule = api.extract_rule(fixture, "CS-TEST.726")["rule"]
+    texts = [p.get("text") for p in rule["content"]]
+    assert texts[0] == (
+        "(a) If compliance with the requirements of CS-TEST 479 to 483 is "
+        "shown by drop test, one drop test must meet CS-TEST 725 except as stated."
+    )
+    # A relationship that does not resolve keeps its text too.
+    assert texts[1] == "Unresolvable relationship: see the guidance."
+
+    refs = api.rule_references(fixture, "CS-TEST.726")["refs"]["references"]
+    by_target = {r["target_designation"]: r for r in refs}
+    assert by_target["CS-TEST.479"]["resolved"] is False
+    # Link text split across two runs ("CS-TE" + "ST 725") still resolves.
+    assert by_target["CS-TEST.725"]["target_id"] == "CS-TEST.725"
+
+
 def test_images_extracted_with_rule_names():
     """Figures are extracted and named from the parent rule designation."""
     pkg = OpcPackage.from_file("tests/fixtures/images.xml")
