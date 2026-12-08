@@ -15,9 +15,11 @@
 
 ## Release a new version
 
-1. Bump version in **both**:
+1. Bump the version in **all three**:
    - `pyproject.toml` → `[project].version`
    - `src/easa_erules/__init__.py` → `__version__`
+   - `server.json` → `version`, `packages[0].version` and the
+     `easa-erules[mcp]==X.Y.Z` pin (`tests/test_server_json.py` fails otherwise)
 2. Update `CHANGELOG.md` (Keep a Changelog style).
 3. Ensure clean tree and green CI:
 
@@ -49,7 +51,13 @@
    gh release create vX.Y.Z --title "vX.Y.Z" --notes-file CHANGELOG.md
    ```
 
-   Publishing the release triggers `.github/workflows/publish.yml` → PyPI.
+   Publishing the release triggers `.github/workflows/publish.yml` → PyPI,
+   then its `mcp-registry` job lists the version in the
+   [MCP Registry](https://registry.modelcontextprotocol.io) as
+   `io.github.mrSpringpeace/easa-erules`. That job fails, without touching
+   the registry, if `server.json` does not match the tag. It authenticates
+   with GitHub OIDC, so it needs no secret. To publish by hand instead:
+   `mcp-publisher login github` and `mcp-publisher publish` in the repo root.
 
 7. Verify:
 

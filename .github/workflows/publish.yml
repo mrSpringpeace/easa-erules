@@ -1,6 +1,7 @@
 name: Publish to PyPI
 
-# Publishes on GitHub Release publish using Trusted Publishing (OIDC).
+# Publishes on GitHub Release publish using Trusted Publishing (OIDC), then
+# lists the release in the MCP Registry (job mcp-registry).
 # One-time setup on https://pypi.org/manage/account/publishing/ :
 #   Owner: mrSpringpeace
 #   Repository: easa-erules
@@ -68,3 +69,68 @@ jobs:
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  # Lists the new version in the MCP Registry (registry.modelcontextprotocol.io)
+  # once it is on PyPI. Auth is GitHub OIDC: the registry grants this repository
+  # the io.github.mrSpringpeace/* namespace, so no secret is needed. The registry
+  # checks the PyPI package for the "mcp-name:" marker from README.md.
+  mcp-registry:
+    needs: publish
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # mcp-publisher login github-oidc
+      contents: read
+    env:
+      # Pinned, verified below with cosign. Do not use releases/latest.
+      MCP_PUBLISHER_VERSION: v1.8.23
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check server.json matches the release
+        run: |
+          tag="${GITHUB_REF#refs/tags/v}"
+          for field in .version '.packages[0].version'; do
+            value=$(jq -r "$field" server.json)
+            if [ "$value" != "$tag" ]; then
+              echo "::error file=server.json::$field is $value, release is $tag"
+              exit 1
+            fi
+          done
+
+      - name: Wait for the version on PyPI
+        run: |
+          version=$(jq -r .version server.json)
+          for i in $(seq 1 30); do
+            if curl -fsS "https://pypi.org/pypi/easa-erules/$version/json" >/dev/null; then
+              echo "easa-erules $version is on PyPI"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::easa-erules $version did not appear on PyPI within 5 minutes"
+          exit 1
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6  # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSLO "$base_url/$archive"
+          curl -fsSLO "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm "$archive" "$archive.sigstore.json"
+
+      - name: Log in to the MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish to the MCP Registry
+        run: ./mcp-publisher publish

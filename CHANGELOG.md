@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- `publish.yml` lists each release in the MCP Registry after the PyPI upload
+  (job `mcp-registry`: GitHub OIDC login, `mcp-publisher` v1.8.23 pinned and
+  verified with cosign). It stops if `server.json` does not match the release
+  tag and waits for the version to appear on PyPI first.
+
 ## [0.5.2] - 2026-12-08
 
 ### Added
