@@ -193,3 +193,86 @@ def test_appendix_items():
     assert [c.designation for c in doc.children] == [
         "", "Appendix A", "A1", "", "A7", "CS-VLA.1", "",
     ]
+
+
+# Part 21 headings as printed in the EAR exports of October 2022, July 2024 and
+# November 2025. Before this, most had no designation, "AMC No 1 to …" became
+# "AMC NO 1" and "GM 21.2" became "GM CS-21.2".
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("21.A.91 Classification of changes to a type certificate", "21.A.91"),
+        ("21L.A.1 Scope", "21L.A.1"),
+        ("21.1. Competent authority", "21.1"),
+        ("21.A.3A Failures, malfunctions and defects", "21.A.3A"),
+        ("21.B.100 Level of involvement", "21.B.100"),
+        ("GM1 21L.A.63 Classification of changes", "GM1 21L.A.63"),
+        ("GM 21.2 Scope", "GM 21.2"),
+        ("GM1 21.1(e) Competent authority", "GM1 21.1(e)"),
+        ("AMC 21.A.3B(b) Defect correction", "AMC 21.A.3B(b)"),
+        ("AMC No 1 to 21.A.3A(a) Collection, investigation", "AMC No 1 to 21.A.3A(a)"),
+        ("GM No. 2 to 21.A.239(a) Design assurance system", "GM No. 2 to 21.A.239(a)"),
+        ("AMC No 1 to 21.A.133(b) and (c) Eligibility", "AMC No 1 to 21.A.133(b) and (c)"),
+        (
+            "AMC No 1 to 21.A.263(c)(5), (8) and (9) Scope and criteria",
+            "AMC No 1 to 21.A.263(c)(5), (8) and (9)",
+        ),
+        ("AMC1 21.A.5 (d) & (e) Record-keeping", "AMC1 21.A.5 (d) & (e)"),
+        (
+            "GM1 21.A.149 and 21.A.249 Transferability",
+            "GM1 21.A.149 and 21.A.249",
+        ),
+        (
+            "AMC-ELA No 1 to 21.A.165(a);(b) Obligations of the holder",
+            "AMC-ELA No 1 to 21.A.165(a);(b)",
+        ),
+        ("AMC-ELA1 to 21.A.263 Privileges and AMC-ELA1 to 21.A.265(h)", "AMC-ELA1 to 21.A.263"),
+        ("Appendix A to AMC 21.A.15(b) Means of compliance codes", "Appendix A to AMC 21.A.15(b)"),
+        ("Appendix A to GM1 21L.A.63 Classification", "Appendix A to GM1 21L.A.63"),
+        ("Appendix B to point 21L.A.103 Classification", "Appendix B to point 21L.A.103"),
+        ("AMC No 1 to Appendix XII \u2013 Training courses", "AMC No 1 to Appendix XII"),
+        ("GM No 3 to Appendix XII. Demonstration of compliance", "GM No 3 to Appendix XII"),
+    ],
+)
+def test_part_21_designations(title: str, expected: str):
+    assert extract_designation(title, require_number=True) == expected
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        # Printed the same way in Air Ops and Continuing Airworthiness, which
+        # keep no designation for them.
+        "GM1 Annex I Definitions",
+        "GM to Appendix I to Part-M \u2013 Continuing airworthiness",
+        "21st century aircraft",
+        "210 kg",
+    ],
+)
+def test_part_21_non_designations(title: str):
+    assert extract_designation(title, require_number=True) == ""
+
+
+def test_normalize_keeps_part_21_points():
+    assert normalize_designation("GM 21.2") == "GM 21.2"
+    assert normalize_designation("GM1  21.1(e)") == "GM1 21.1(e)"
+    assert normalize_designation("AMC No 1 to 21.A.3A(a)") == "AMC No 1 to 21.A.3A(a)"
+    # Unchanged outside Part 21 (CS-27 prints "AMC No 1 to CS 27.351").
+    assert normalize_designation("AMC No 1") == "AMC NO 1"
+    assert normalize_designation("AMC 22.21") == "AMC CS-22.21"
+
+
+def test_part_21_lookup_by_printed_designation():
+    from easa_erules.api import find_rules
+    from easa_erules.model import GuidanceNode, RegulationDocument, RegulationRequirement
+
+    doc = RegulationDocument()
+    for node in (
+        RegulationRequirement(designation="21.A.91", title="21.A.91 Classification"),
+        GuidanceNode(designation="GM1 21L.A.63", title="GM1 21L.A.63 Classification"),
+        GuidanceNode(designation="GM 21.2", title="GM 21.2 Scope"),
+    ):
+        doc.add_child(node)
+    assert [n.designation for n in find_rules(doc, "21.A.91")] == ["21.A.91"]
+    assert [n.designation for n in find_rules(doc, "GM1 21L.A.63")] == ["GM1 21L.A.63"]
+    assert [n.designation for n in find_rules(doc, "gm 21.2")] == ["GM 21.2"]

@@ -96,3 +96,35 @@ def test_content_page_always_returns_a_block():
     assert taken == big[:1] and page["next_offset"] == 1
     assert _content_page(big, 0, None) == (big, {})
     assert _content_page(big, 0, 10_000) == (big, {})
+
+
+def test_bare_annex_heading_closes_front_matter():
+    """Part 21 of October 2022 prints "Annex I" but no "PART 21" heading.
+
+    The whole regulation hung under the front-matter section "Incorporated
+    amendments" before it, as later revisions only escaped that through
+    "PART 21". A bare "Annex I" now opens a part of its own.
+    """
+    doc = RegulationDocument()
+    front = _section("Incorporated amendments")
+    annex = _section("Annex I")
+    subpart = _section("SUBPART A \u2014 GENERAL PROVISIONS")
+    subpart.level = 2
+    rule = RegulationRequirement(designation="21.A.1", title="21.A.1 Scope")
+    rule.add_child(_para("This Subpart establishes the procedure"))
+    for node in (front, annex, subpart, rule):
+        doc.add_child(node)
+    nav = build_navigation(doc)
+    assert [entry["title"] for entry in nav.outline] == ["Incorporated amendments", "Annex I"]
+    assert [crumb["title"] for crumb in nav.breadcrumb_by_id[rule.id]] == [
+        "Annex I",
+        "SUBPART A \u2014 GENERAL PROVISIONS",
+        "21.A.1 Scope",
+    ]
+
+
+def test_capital_annex_heading_stays_a_section():
+    # Aircrew prints a bare "ANNEX III" before "ANNEX IV (Part-MED)": unchanged.
+    doc = RegulationDocument()
+    doc.add_child(_section("ANNEX III", _para("Conditions for acceptance")))
+    assert build_navigation(doc).structure_kind_by_id[doc.children[0].id] == "section"

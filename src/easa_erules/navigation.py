@@ -195,6 +195,14 @@ def classify_structure(section: RegulationSection) -> str:
         return "book"
     if re.match(r"^part\b", normalized):
         return "part"
+    # A bare "Annex I" heading opens the annex as "PART 21" does. Part 21 of
+    # October 2022 prints no "PART 21" heading, so all of Annex I hung under the
+    # front-matter section "Incorporated amendments" before it (level 3 sits
+    # under level 1); later revisions print "PART 21" right after "Annex I".
+    # Title case only: Aircrew prints a bare "ANNEX III" whose next heading
+    # "ANNEX IV (Part-MED)" is not bare, so Part-MED would land under Annex III.
+    if re.fullmatch(r"Annex [IVX]+[a-z]?", " ".join(title.split())):
+        return "part"
     if re.match(r"^subpart\b", normalized):
         return "subpart"
     if re.match(r"^chapter\b", normalized):
