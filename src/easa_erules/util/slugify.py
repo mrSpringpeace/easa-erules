@@ -44,6 +44,8 @@ def normalize_designation(text: str) -> str:
       - ``AMC VLA 21(c)`` → ``AMC VLA 21(c)``
       - ``AMC1 LSA.5`` → ``AMC1 CS-LSA.5``
       - ``GM1 Article 2(3)`` → ``GM1 Article 2(3)``
+      - ``GM 21.2`` → ``GM 21.2`` (a Part 21 point; there is no CS-21)
+      - ``AMC No 1 to 21.A.3A(a)`` → ``AMC No 1 to 21.A.3A(a)``
     """
     text = _clean_designation_text(text)
     if not text:
@@ -64,8 +66,9 @@ def normalize_designation(text: str) -> str:
     text = re.sub(r"\bcs-", "CS-", text, flags=re.IGNORECASE)
 
     # AMC1 23.xxx / AMC1 CS-23.xxx → AMC1 CS-23.xxx
+    # Not "GM1 21.1": a Part 21 point, not a CS paragraph (there is no CS-21).
     text = re.sub(
-        r"\b((?:AMC|GM)\d*)\s+(?:CS-)?(\d+\.\d+(?:\([a-z0-9]+\))?)",
+        r"\b((?:AMC|GM)\d*)\s+(?!21L?\.)(?:CS-)?(\d+\.\d+(?:\([a-z0-9]+\))?)",
         lambda m: f"{m.group(1).upper()} CS-{m.group(2)}",
         text,
         flags=re.IGNORECASE,
@@ -80,9 +83,11 @@ def normalize_designation(text: str) -> str:
     )
 
     # AMC VLA 1 / AMC1 VLA 21(c) — keep letter-code form, normalize spaces.
-    # Not "GM1 Article 2" or "GM1 Appendix 2": words keep their printed case.
+    # Not "GM1 Article 2", "GM1 Appendix 2" or "AMC No 1 to 21.A.3A(a)": words
+    # keep their printed case. (CS-27 "AMC No 1 to CS 27.351" stays "AMC NO 1"
+    # as before, outside Part 21.)
     text = re.sub(
-        r"\b((?:AMC|GM)\d*)\s+(?!(?:article|annex|appendix|to)\b)([A-Z]{2,12})\s+(\d+(?:\([a-z0-9]+\))?)",
+        r"\b((?:AMC|GM)\d*)\s+(?!(?:article|annex|appendix|to)\b|no\s+\d+\s+to\s+(?:21L?\.|appendix\b))([A-Z]{2,12})\s+(\d+(?:\([a-z0-9]+\))?)",
         lambda m: f"{m.group(1).upper()} {m.group(2).upper()} {m.group(3)}",
         text,
         flags=re.IGNORECASE,
@@ -198,9 +203,47 @@ _GUIDE_TO_APPENDIX = re.compile(
 )
 
 
+# Part 21 (Regulation (EU) No 748/2012, Annex I and Annex Ib "Part 21 Light"),
+# seen in the EAR exports of October 2022, July 2024 and November 2025. Before
+# this, about nine in ten Part-21 topics had no designation, "AMC No 1 to …"
+# became "AMC NO 1" dozens of times and "GM 21.2" became "GM CS-21.2":
+#
+#   21.A.91 Classification of changes …     21L.A.1 Scope        21.1. Competent …
+#   GM1 21L.A.63 …                          AMC 21.A.3B(b) …     GM 21.2 Scope
+#   AMC No 1 to 21.A.3A(a) …                GM No. 2 to 21.A.239(a) …
+#   AMC-ELA No 1 to 21.A.165(a);(b) …       AMC-ELA1 to 21.A.263 Privileges …
+#   AMC No 1 to 21.A.263(c)(5), (8) and (9) Scope and criteria
+#   Appendix A to AMC 21.A.15(b) …          Appendix B to point 21L.A.103 …
+#   AMC No 1 to Appendix XII …
+#
+# The printed form is kept, whitespace aside ("No." stays "No.").
+# "AMC1 21.A.5 (d) & (e) Record-keeping" is printed with a space before "(d)".
+_P21_POINT = rf"21L?\.(?:[A-Z]\.)?\d+[A-Z]?(?:\s?{_PARENS})*"
+_P21_GUIDE = r"(?:AMC|GM)(?:-ELA)?\d*(?:\s+No\.?\s*\d+)?"
+_P21_MORE = rf"(?:(?:\s*[,;]\s*|\s+and\s+|\s*&\s*)(?:and\s+)?(?:{_P21_POINT}|(?:{_PARENS})+))*"
+# "21.1. Competent authority": a full stop may close the number.
+_P21_END = r"(?=\.?(?:\s|$)|[^\w.(])"
+_P21_DESIGNATION = re.compile(
+    rf"^((?:Appendix\s+[A-Z]+\s+to\s+(?:point\s+|{_P21_GUIDE}\s+(?:to\s+)?)?"
+    rf"|{_P21_GUIDE}\s+(?:to\s+)?)?{_P21_POINT}{_P21_MORE}){_P21_END}"
+)
+# Only the "No N to Appendix" form: "GM1 Annex I", "GM to Appendix I" and the
+# like are printed the same way in Air Ops and Continuing Airworthiness, which
+# this change leaves as they were.
+_P21_GUIDE_TO_APPENDIX = re.compile(
+    rf"^((?:AMC|GM)\s+No\.?\s*\d+\s+to\s+Appendix\s+[IVX]+){_P21_END}"
+)
+
+
 def _extract_named_designation(text: str) -> str:
-    """Article, UAS.*, Annex, ASTM-guide and appendix headings, else ""."""
-    for pattern in (_NAMED_DESIGNATION, _GUIDE_APPENDIX, _ASTM_GUIDE):
+    """Article, UAS.*, Part 21, Annex, ASTM-guide and appendix headings, else ""."""
+    for pattern in (
+        _NAMED_DESIGNATION,
+        _P21_DESIGNATION,
+        _P21_GUIDE_TO_APPENDIX,
+        _GUIDE_APPENDIX,
+        _ASTM_GUIDE,
+    ):
         match = pattern.match(text)
         if match:
             return " ".join(match.group(1).split())

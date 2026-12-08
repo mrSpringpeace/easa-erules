@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Part 21: most topics had no designation, so `extract part-21 21.A.91`
+  returned `no_match` (0.6.0 covered every other publication, not Part 21).
+  Designations keep the printed form: `21.A.91`, `21L.A.1`, `21.1`,
+  `GM1 21L.A.63`, `GM 21.2`, `AMC No 1 to 21.A.3A(a)`,
+  `GM No. 2 to 21.A.239(a)`, `AMC-ELA No 1 to 21.A.165(a);(b)`,
+  `AMC No 1 to 21.A.263(c)(5), (8) and (9)`, `AMC1 21.A.5 (d) & (e)`,
+  `Appendix A to AMC 21.A.15(b)`, `Appendix B to point 21L.A.103`,
+  `AMC No 1 to Appendix XII`. Topics without one fall from 1092 to 14
+  (November 2025), 1086 to 12 (July 2024) and 541 to 10 (October 2022);
+  those left are headings such as "EASA FORMS" and "GM1 Annex I Definitions",
+  printed the same way in Air Ops. The rules themselves are now
+  implementing-rule topics rather than undesignated sections.
+- Part 21: "AMC No 1 to …" became `AMC NO 1` (dozens of times) and
+  "GM 21.2" became `GM CS-21.2`; a Part 21 point is no CS paragraph.
+- Part 21, revision from October 2022: the whole regulation hung under the
+  front-matter section "Incorporated amendments". That revision prints a
+  bare "Annex I" heading but no "PART 21" heading, which is what closed the
+  front matter in later revisions. A bare "Annex I" (title case) now opens a
+  part; in July 2024 Part 21 Light moves from "Appendices" to "Annex Ib".
+- Designations of every other cached publication (CS-VLA, CS-LSA, CS-22,
+  CS-23, CS-27, CS-29, UAS, Continuing Airworthiness, Air Ops, Aircrew,
+  FAR 23) are unchanged, compared topic by topic.
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed
