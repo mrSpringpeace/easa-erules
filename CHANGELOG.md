@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-08
+
 ### Changed
 
 - MCP server instructions: find a designation with `query_regulation` instead
@@ -23,8 +25,8 @@ All notable changes to this project will be documented in this file.
   link text now stays in the paragraph and is detected as a reference, also
   when Word splits it across runs. Affects every EAR publication (CS-VLA 369
   such links, CS-22 599, CS-23 313, UAS 942). A hyperlink whose relationship
-  does not resolve keeps its text as well. Search indexes built by 0.5.0 keep
-  the old text until rebuilt (`query --rebuild`) or the version changes.
+  does not resolve keeps its text as well. Search indexes built by an earlier
+  version are rebuilt automatically on first use after upgrading.
 
 ## [0.5.0] - 2026-11-30
 
