@@ -733,6 +733,19 @@ def query(
     console.print(table)
 
 
+@app.command("mcp")
+def mcp_command():
+    """Run the MCP server over stdio (same as ``easa-erules-mcp``).
+
+    Needs the optional extra: pip install "easa-erules[mcp]". MCP hosts that
+    install from the registry run the package's own command, so the server is
+    reachable as ``uvx --from "easa-erules[mcp]" easa-erules mcp``.
+    """
+    from .mcp_server import main as run_server
+
+    run_server()
+
+
 @app.command()
 def validate(
     source: str = typer.Argument(..., help="Path to converted output directory"),

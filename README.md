@@ -53,16 +53,27 @@ uv pip install -e ".[dev]"
 Pinned git tag (if PyPI is unavailable):
 
 ```bash
-pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.5.1"
+pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.5.2"
 ```
 
 Optional MCP server (for agent hosts that speak MCP rather than shell):
 
 ```bash
 pip install "easa-erules[mcp]"
+
+# register it with Claude Code
+claude mcp add easa-erules -- easa-erules-mcp
+
+# or run it without installing (uv)
+uvx --from "easa-erules[mcp]" easa-erules mcp
 ```
 
-Entry points: `easa-erules`, `easa-erules-mcp`.
+Entry points: `easa-erules`, `easa-erules-mcp` (also `easa-erules mcp`).
+The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io)
+as `io.github.mrSpringpeace/easa-erules`; its metadata is in [`server.json`](server.json).
+
+<!-- mcp-name: io.github.mrSpringpeace/easa-erules -->
+
 
 > **Disclaimer:** Unofficial toolkit, not endorsed by EASA or the FAA. Always
 > verify critical interpretations against the official publication. The MIT

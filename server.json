@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrSpringpeace/easa-erules",
+  "title": "EASA Easy Access Rules",
+  "description": "Search and quote EASA Easy Access Rules (CS, AMC, GM) verbatim, with amendment and provenance.",
+  "version": "0.5.2",
+  "websiteUrl": "https://github.com/mrSpringpeace/easa-erules",
+  "repository": {
+    "url": "https://github.com/mrSpringpeace/easa-erules",
+    "source": "github",
+    "id": "1327913224"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "easa-erules",
+      "version": "0.5.2",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {"type": "named", "name": "--from", "value": "easa-erules[mcp]==0.5.2"}
+      ],
+      "packageArguments": [
+        {"type": "positional", "value": "mcp"}
+      ],
+      "transport": {"type": "stdio"},
+      "environmentVariables": [
+        {
+          "name": "EASA_ERULES_CACHE",
+          "description": "Directory for downloaded publications and search indexes (default ~/.cache/easa-erules).",
+          "isRequired": false,
+          "format": "filepath"
+        }
+      ]
+    }
+  ]
+}

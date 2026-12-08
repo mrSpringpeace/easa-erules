@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-08
+
+### Added
+
+- `server.json` for the MCP Registry (`io.github.mrSpringpeace/easa-erules`,
+  PyPI package, stdio) and the ownership marker in the README. Registry
+  clients run the package's own command, so the server is also reachable as
+  `easa-erules mcp` (`uvx --from "easa-erules[mcp]" easa-erules mcp`).
+  `tests/test_server_json.py` keeps the pinned versions equal to the package
+  version, so a release has to bump `server.json` too.
+
 ## [0.5.1] - 2026-12-08
 
 ### Changed
