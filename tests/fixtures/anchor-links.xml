@@ -68,6 +68,21 @@
             </w:p>
           </erules:topic>
           <erules:topic>
+            <erules:id>AMC1-CS-TEST.726</erules:id>
+            <erules:title>AMC1 CS-TEST.726 Drop test procedure</erules:title>
+            <erules:metadata>
+              <erules:typeOfContent>AMC (Acceptable Means of Compliance)</erules:typeOfContent>
+              <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            </erules:metadata>
+            <w:p>
+              <w:r><w:t xml:space="preserve">The drop test should follow </w:t></w:r>
+              <w:hyperlink w:anchor="_DxCrossRefBm3" w:history="1">
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>CS-TEST 725</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t>.</w:t></w:r>
+            </w:p>
+          </erules:topic>
+          <erules:topic>
             <erules:id>CS-TEST.725</erules:id>
             <erules:title>CS-TEST.725 Limit drop tests</erules:title>
             <erules:metadata>
@@ -75,7 +90,11 @@
               <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
             </erules:metadata>
             <w:p>
-              <w:r><w:t>This is the target rule.</w:t></w:r>
+              <w:r><w:t xml:space="preserve">This is the target rule. CS-TEST 725 applies with </w:t></w:r>
+              <w:hyperlink w:anchor="_DxCrossRefBm1" w:history="1">
+                <w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t>CS-TEST 479</w:t></w:r>
+              </w:hyperlink>
+              <w:r><w:t>.</w:t></w:r>
             </w:p>
           </erules:topic>
         </w:body>

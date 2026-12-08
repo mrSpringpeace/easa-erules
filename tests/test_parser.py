@@ -306,6 +306,72 @@ def test_anchor_cross_references_keep_their_text():
     assert by_target["CS-TEST.725"]["target_id"] == "CS-TEST.725"
 
 
+def test_extract_has_one_shape_for_rules_and_amc():
+    """CS rules and AMC/GM come back with the same keys, text under "content".
+
+    Regression: an AMC used to come back with its text under "children" and no
+    "content", so a consumer reading "content" found nothing.
+    """
+    from easa_erules import api
+
+    fixture = "tests/fixtures/anchor-links.xml"
+    cs = api.extract_rule(fixture, "CS-TEST.726")["rule"]
+    amc = api.extract_rule(fixture, "AMC1 CS-TEST.726")["rule"]
+
+    assert cs["type"] == "requirement"
+    assert amc["type"] == "acceptable_means_of_compliance"
+    assert set(cs) == set(amc)
+    assert "children" not in amc
+    assert amc["rule"] == amc["designation"] == "AMC1 CS-TEST.726"
+    assert [p["text"] for p in amc["content"]] == [
+        "The drop test should follow CS-TEST 725."
+    ]
+    # "references" lists what the text cites instead of a constant [].
+    assert [r["target_designation"] for r in amc["references"]] == ["CS-TEST.725"]
+    assert [r["target_designation"] for r in cs["references"]] == [
+        "CS-TEST.479",
+        "CS-TEST.725",
+    ]
+
+
+def test_inline_content_keeps_its_text():
+    """Equations, symbols, hyphens and content controls stay in the wording.
+
+    Regression: a fidelity audit of the cached EAR publications found 176
+    paragraphs with equations cut out (some left empty), 83 with non-breaking
+    hyphens dropped ("UAS.STS-02.030" read "UAS.STS02.030"), 121 checkboxes
+    without their state and 11 Wingdings symbols missing.
+    """
+    from easa_erules import api
+
+    rule = api.extract_rule("tests/fixtures/inline-content.xml", "CS-TEST.335")["rule"]
+    texts = [p["text"] for p in rule["content"]]
+    assert texts == [
+        "VA may not be less than VS √(n), where -",
+        "n=1+(ρ_0Va)/(Mg/S)",
+        "See UAS.STS-02.030; ARC-d → ARC-c.",
+        "☒ Low; Cologne inserted.",
+    ]
+
+
+def test_extract_and_refs_accept_the_printed_designation():
+    """"CS-TEST 725" as the text prints it finds CS-TEST.725."""
+    from easa_erules import api
+
+    fixture = "tests/fixtures/anchor-links.xml"
+    for query in ("CS-TEST 725", "cs-test 725", "CS-TEST.725"):
+        assert api.extract_rule(fixture, query)["rule"]["rule"] == "CS-TEST.725"
+        assert api.rule_references(fixture, query)["status"] == "ok"
+
+
+def test_extract_references_skip_the_topic_itself():
+    """A heading repeating the topic's designation is not a cross-reference."""
+    from easa_erules import api
+
+    refs = api.extract_rule("tests/fixtures/anchor-links.xml", "CS-TEST.725")["rule"]["references"]
+    assert [r["target_designation"] for r in refs] == ["CS-TEST.479"]
+
+
 def test_images_extracted_with_rule_names():
     """Figures are extracted and named from the parent rule designation."""
     pkg = OpcPackage.from_file("tests/fixtures/images.xml")

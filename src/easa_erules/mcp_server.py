@@ -32,14 +32,22 @@ Scope: EASA only. This is NOT a source for the FAA certification basis
 (14 CFR Part 23, Part 22 / MOSAIC, FAA ACs). CS material may be offered as
 comparative context, but say so explicitly.
 
-Every result carries `schema_version`, `status`, `source` and `warnings`.
+Every result carries `schema_version` and `status`; results that read a
+document also carry `source` and `warnings`, and failures carry `error`.
 `status: no_match` means this document, at this amendment, returned nothing —
 it is NOT evidence that a requirement does not exist. Never quote a requirement
 without the `designation` and `amendment` from the `source` block.
 
+When nothing relevant is found, do not answer "no" or "the document does not
+contain it". Say what you searched (terms, document, amendment), that nothing
+matched, and that this does not prove absence.
+
 Prefer `query`, `extract` and `refs` over pulling a whole regulation into
 context. Find a designation with `query_regulation` first. Do not guess
-paragraph numbers from memory.
+paragraph numbers from memory. That includes trying numbers known from another
+code (CS-23, CS-25, 14 CFR) in `extract_rule` or `rule_references`, and citing
+paragraphs of any regulation, including one you were not asked about, that no
+tool returned.
 
 If the text could not be obtained (`not_cached`, `fetch_failed` or any other
 failure status), say so and name the status. Do not fill in requirement text,

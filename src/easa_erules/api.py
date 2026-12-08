@@ -205,13 +205,25 @@ def find_rules(node: Any, designation: str) -> list[Any]:
     each of them with the same ERulesId, so a lookup by id legitimately finds
     the same item several times.
     """
-    needle = designation.replace(" ", "-").upper()
+    # Also the canonical form, so "CS-VLA 725" (as the text prints it) finds
+    # CS-VLA.725. Agents copy designations from the wording; without this
+    # they got no_match and had to guess the dot form.
+    from .util.slugify import normalize_designation
+
+    def keys(value: str) -> set[str]:
+        out = {value.replace(" ", "-").upper()}
+        canonical = normalize_designation(value)
+        if canonical:
+            out.add(canonical.replace(" ", "-").upper())
+        return out
+
+    needles = keys(designation)
     found: list[Any] = []
 
     def matches(n: Any) -> bool:
         for attr in ("designation", "erules_id"):
             val = getattr(n, attr, None)
-            if val and val.replace(" ", "-").upper() == needle:
+            if val and keys(val) & needles:
                 return True
         return False
 

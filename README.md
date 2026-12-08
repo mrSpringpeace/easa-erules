@@ -127,6 +127,11 @@ without guessing:
 }
 ```
 
+`extract` returns a rule, AMC or GM in one shape: `type`, `rule`
+(designation), `title`, `metadata`, `content` (the text as AST nodes; each
+paragraph carries its plain `text`) and `references` (cross-references
+written in that text).
+
 | `status` | exit | Meaning |
 |----------|------|---------|
 | `ok` | 0 | Succeeded, results present |

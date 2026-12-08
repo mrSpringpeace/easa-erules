@@ -61,6 +61,8 @@ def test_instructions_carry_the_scope_guardrail(server: Any):
     assert "amendment" in text
     assert "Do not guess paragraph numbers from memory" in text
     assert "Do not fill in requirement text" in text
+    assert "this does not prove absence" in text
+    assert "numbers known from another code" in text
 
 
 def test_extract_matches_the_library_result(server: Any):

@@ -4,7 +4,41 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `extract` returned a CS rule with its text under `content` but an AMC or GM
+  under `children` (with different keys), so a consumer reading `content` got
+  nothing for AMC/GM. Every topic now has the same shape: `type`, `id`,
+  `erules_id`, `rule`, `designation`, `title`, `metadata`, `content`,
+  `references`. Seen in a Claude Code test on CS-VLA ground loads.
+- `extract`'s `references` was always an empty list. It now lists the
+  cross-references written in the topic's own text, which an agent could
+  otherwise read as "this rule references nothing". A heading that repeats
+  the topic's own designation is not listed.
+- Text the paragraph parser dropped, found by comparing every paragraph of the
+  cached publications with the raw XML:
+  - Word equations (`m:oMath`, `m:oMathPara`; 176 paragraphs in CS-22, CS-VLA,
+    CS-23 and UAS) were left out, some paragraphs ending up empty. They are now
+    written as one line, e.g. `n=1+(ρ_0Va)/(Mg/S)`, `VS √(n)`, `10^(-5)`
+    (new `parser/omml.py`).
+  - Non-breaking hyphens (`w:noBreakHyphen`; 83 UAS paragraphs) vanished, so
+    "UAS.STS-02.030" read "UAS.STS02.030". They are now a plain hyphen.
+  - Symbol-font characters (`w:sym`; UAS "ARC-d → ARC-c", "Yes ☐ No ☐") are
+    mapped to Unicode; an unknown one becomes U+FFFD instead of nothing.
+  - Content inside inline content controls (`w:sdt`; 121 UAS checkboxes lost
+    their ☒/☐), smart tags, custom XML, simple fields and tracked insertions.
+    Tracked deletions stay out.
+- `extract` and `refs` accept a designation as the text prints it:
+  "CS-VLA 725" finds CS-VLA.725 instead of returning `no_match`.
+
 ### Changed
+
+- MCP server instructions: when nothing relevant is found, say what was
+  searched and that it does not prove absence, instead of answering "no"; do
+  not try or cite paragraph numbers known from another code. Seen in a
+  Claude Code test that answered "CS-VLA has no pressurized-cabin
+  requirements" and cited CS-23 paragraphs no tool returned. The envelope
+  description now matches failures, which carry `error` rather than `source`.
 
 - `publish.yml` lists each release in the MCP Registry after the PyPI upload
   (job `mcp-registry`: GitHub OIDC login, `mcp-publisher` v1.8.23 pinned and

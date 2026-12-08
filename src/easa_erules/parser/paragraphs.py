@@ -24,6 +24,45 @@ from ..model import (
 )
 from ..model.references import Reference, ReferenceType
 
+# Symbol-font characters (w:sym) seen in EAR publications, by font and code.
+# Word stores them as private-use codes (F0xx); the glyph depends on the font.
+_SYMBOLS = {
+    ("wingdings", 0xF0E0): "→",  # → (UAS SORA: "ARC-d … → ARC-c")
+    ("wingdings", 0xF06F): "☐",  # ☐ (UAS forms: "Yes ☐ No ☐")
+    ("wingdings", 0xF0A8): "☐",  # ☐
+    ("wingdings", 0xF0FE): "☒",  # ☒
+    ("wingdings", 0xF0FC): "✓",  # ✓
+    ("wingdings", 0xF09F): "•",  # •
+    ("wingdings", 0xF0D8): "➢",  # ➢
+}
+
+
+def _symbol_char(elem: etree._Element) -> str:
+    """Unicode for a w:sym. Symbol font maps onto Latin-1 positions (Greek
+    letters, ±, ≤ …) closely enough to read; an unknown glyph becomes U+FFFD
+    so a reader sees that something was there instead of nothing."""
+    font = (elem.get(qname(W, "font")) or "").lower()
+    try:
+        code = int(elem.get(qname(W, "char")) or "", 16)
+    except ValueError:
+        return "�"
+    if (font, code) in _SYMBOLS:
+        return _SYMBOLS[(font, code)]
+    if font == "symbol":
+        return _SYMBOL_FONT.get(code & 0xFF, "�")
+    return "�"
+
+
+# Adobe Symbol encoding: Greek letters and the operators regulations use.
+_SYMBOL_FONT: dict[int, str] = {
+    **dict(zip(range(0x41, 0x5B), "ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ")),
+    **dict(zip(range(0x61, 0x7B), "αβχδεφγηιϕκλμνοπθρστυϖωξψζ")),
+    0x20: " ", 0x2B: "+", 0x2D: "−", 0x3D: "=", 0x3C: "<", 0x3E: ">",
+    0xA3: "≤", 0xB3: "≥", 0xB1: "±", 0xB4: "×", 0xB8: "÷", 0xB0: "°",
+    0xB9: "≠", 0xBB: "≈", 0xA5: "∞", 0xD6: "√", 0xE5: "∑", 0xB6: "∂",
+    0xAE: "→", 0xAC: "←", 0xDE: "⇒", 0xB7: "•", 0xD7: "⋅", 0xA2: "′",
+}
+
 
 class ParagraphParser:
     """Parser for WordprocessingML paragraphs."""
@@ -160,6 +199,15 @@ class ParagraphParser:
         parent.add_child(list_node)
         return list_node
 
+    # Inline wrappers whose content is ordinary paragraph content: content
+    # controls (UAS checkboxes "☒ Low"), smart tags, custom XML, simple fields,
+    # tracked insertions. Skipping the wrapper dropped the text inside it.
+    _TRANSPARENT = frozenset({"smartTag", "customXml", "fldSimple", "ins", "moveTo", "dir", "bdo"})
+    # Tracked deletions are not part of the published wording.
+    _SKIPPED = frozenset({"del", "moveFrom", "pPr", "proofErr", "bookmarkStart",
+                          "bookmarkEnd", "permStart", "permEnd", "commentRangeStart",
+                          "commentRangeEnd"})
+
     def _parse_paragraph_content(self, elem: etree._Element, parent: Any) -> None:
         """Parse paragraph content (runs)."""
         for child in elem:
@@ -175,6 +223,28 @@ class ParagraphParser:
                 parent.add_child(LineBreakNode())
             elif tag == "tab":
                 parent.add_child(TextNode(text="\t"))
+            elif tag in ("oMath", "oMathPara"):
+                self._parse_equation(child, parent)
+            elif tag == "sdt":
+                content = child.find(qname(W, "sdtContent"))
+                if content is not None:
+                    self._parse_paragraph_content(content, parent)
+            elif tag in self._TRANSPARENT:
+                self._parse_paragraph_content(child, parent)
+
+    def _parse_equation(self, elem: etree._Element, parent: Any) -> None:
+        """A Word equation as one line of text (see ``omml``)."""
+        from .omml import linearize
+
+        text = linearize(elem).strip()
+        if not text:
+            return
+        node = TextNode(text=text)
+        node.metadata["equation"] = True
+        if etree.QName(elem.tag).localname == "oMathPara" and parent.children:
+            # A display equation following text in the same paragraph.
+            parent.add_child(TextNode(text=" "))
+        parent.add_child(node)
 
     def _parse_run(self, elem: etree._Element, parent: Any) -> None:
         """Parse a text run with formatting."""
@@ -183,17 +253,20 @@ class ParagraphParser:
 
         text_parts: list[str] = []
         for child in elem:
-            if etree.QName(child.tag).localname == "t":
-                text = child.text or ""
-                # Preserve whitespace
-                if child.get(qname(W, "space")) == "preserve":
-                    text = text
-                text_parts.append(text)
-            elif etree.QName(child.tag).localname == "tab":
+            local = etree.QName(child.tag).localname
+            if local == "t":
+                text_parts.append(child.text or "")
+            elif local in ("tab", "ptab"):
                 text_parts.append("\t")
-            elif etree.QName(child.tag).localname == "br":
+            elif local in ("br", "cr"):
                 text_parts.append("\n")
-            elif etree.QName(child.tag).localname == "drawing":
+            elif local == "noBreakHyphen":
+                # "UAS.STS‑02.030", "10‑4/FH": dropping it rewrote designations
+                # and numbers. A plain hyphen keeps them searchable.
+                text_parts.append("-")
+            elif local == "sym":
+                text_parts.append(_symbol_char(child))
+            elif local == "drawing":
                 # Inline drawing in run
                 self._parse_drawing(child, parent)
 

@@ -183,14 +183,66 @@ def render_json(
     )
     if isinstance(doc, RegulationDocument):
         return renderer.render(doc, assets, references)
-    # Single-rule / node extract shape preferred by agent workflows
-    if isinstance(doc, RegulationRequirement):
-        return {
-            "id": doc.erules_id or doc.id,
-            "rule": doc.designation,
-            "title": doc.title,
-            "metadata": doc.metadata,
-            "content": [renderer._render_node(child) for child in doc.children],
-            "references": [],
-        }
+    if isinstance(doc, _TOPIC_TYPES):
+        return _render_topic(renderer, doc)
     return renderer._render_node(doc)
+
+
+# Everything `extract` can return. One shape for all of them: a CS rule used
+# to come back with its text under "content" and an AMC or GM under
+# "children", so a consumer reading one key silently got nothing for the other.
+_TOPIC_TYPES = (
+    RegulationRequirement,
+    AcceptableMeansOfComplianceNode,
+    GuidanceNode,
+    RegulationSection,
+)
+
+
+def _render_topic(renderer: JSONRenderer, node: Node) -> dict[str, Any]:
+    """Single-rule extract shape preferred by agent workflows."""
+    erules_id = getattr(node, "erules_id", "") or ""
+    designation = getattr(node, "designation", "") or ""
+    return {
+        "type": node.type.value,
+        "id": erules_id or node.id,
+        "erules_id": erules_id,
+        "rule": designation,
+        "designation": designation,
+        "title": getattr(node, "title", "") or "",
+        "metadata": node.metadata,
+        "content": [renderer._render_node(child) for child in node.children],
+        "references": _outgoing_references(node),
+    }
+
+
+def _outgoing_references(node: Node) -> list[dict[str, Any]]:
+    """Cross-references written in this topic's own text, in reading order.
+
+    Topics nested inside it (a section's rules) are not walked: their
+    references belong to them.
+    """
+    found: list[dict[str, Any]] = []
+    # The heading repeats the topic's own designation ("CS 23.2010 …"); that
+    # is not a cross-reference.
+    own = {node.id, getattr(node, "erules_id", "") or "", getattr(node, "designation", "") or ""} - {""}
+
+    def walk(current: Node) -> None:
+        for child in current.children:
+            if isinstance(child, _TOPIC_TYPES):
+                continue
+            if isinstance(child, InternalReferenceNode) and (
+                child.target_id in own or child.target_designation in own
+            ):
+                continue
+            if isinstance(child, InternalReferenceNode):
+                found.append({
+                    "target_designation": child.target_designation,
+                    "target_id": child.target_id,
+                    "raw_text": child.text,
+                    "resolved": bool(child.target_id),
+                })
+            walk(child)
+
+    walk(node)
+    return found

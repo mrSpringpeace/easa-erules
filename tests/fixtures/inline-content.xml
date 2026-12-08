@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Inline content the paragraph parser used to drop, each modelled on a real
+     EAR case: Word equations (CS-VLA 335/341, CS-22 335), non-breaking hyphens
+     and Wingdings symbols (UAS), checkbox content controls (UAS SORA example),
+     a smart tag, a tracked insertion and a tracked deletion. -->
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/[Content_Types].xml" pkg:contentType="application/xml" pkg:padding="512">
+    <pkg:xmlData>
+      <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+        <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+        <Default Extension="xml" ContentType="application/xml"/>
+        <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+      </Types>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml" pkg:padding="256">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml" pkg:padding="512">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                  xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"
+                  xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"
+                  xmlns:erules="http://www.easa.europa.eu/erules">
+        <w:body>
+          <erules:metadata>
+            <erules:id>ERULES-TEST-INLINE-001</erules:id>
+            <erules:title>Test Document with Inline Content</erules:title>
+            <erules:regulatorySource>CS-TEST</erules:regulatorySource>
+            <erules:regulatorySubject>Test</erules:regulatorySubject>
+            <erules:typeOfContent>Certification Specification</erules:typeOfContent>
+            <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            <erules:aircraftCategory>Aeroplanes</erules:aircraftCategory>
+            <erules:aircraftUse>Test</erules:aircraftUse>
+            <erules:applicabilityDate>2024-01-01</erules:applicabilityDate>
+          </erules:metadata>
+          <erules:topic>
+            <erules:id>CS-TEST.335</erules:id>
+            <erules:title>CS-TEST.335 Design airspeeds</erules:title>
+            <erules:metadata>
+              <erules:typeOfContent>Certification Specification</erules:typeOfContent>
+              <erules:technicalSubjectMatter>General</erules:technicalSubjectMatter>
+            </erules:metadata>
+            <!-- inline equation: VS √n -->
+            <w:p>
+              <w:r><w:t xml:space="preserve">VA may not be less than VS </w:t></w:r>
+              <m:oMath>
+                <m:rad>
+                  <m:radPr><m:degHide m:val="1"/><m:ctrlPr/></m:radPr>
+                  <m:deg/>
+                  <m:e><m:r><m:t>n</m:t></m:r></m:e>
+                </m:rad>
+              </m:oMath>
+              <w:r><w:t xml:space="preserve">, where -</w:t></w:r>
+            </w:p>
+            <!-- display equation: n = 1 + (½ ρ0 V a) / (Mg/S) -->
+            <w:p>
+              <m:oMathPara>
+                <m:oMath>
+                  <m:r><m:t>n=1+</m:t></m:r>
+                  <m:f>
+                    <m:fPr><m:ctrlPr/></m:fPr>
+                    <m:num>
+                      <m:sSub>
+                        <m:sSubPr><m:ctrlPr/></m:sSubPr>
+                        <m:e><m:r><m:t>ρ</m:t></m:r></m:e>
+                        <m:sub><m:r><m:t>0</m:t></m:r></m:sub>
+                      </m:sSub>
+                      <m:r><m:t>Va</m:t></m:r>
+                    </m:num>
+                    <m:den><m:r><m:t>Mg/S</m:t></m:r></m:den>
+                  </m:f>
+                </m:oMath>
+              </m:oMathPara>
+            </w:p>
+            <!-- non-breaking hyphen and Wingdings arrow -->
+            <w:p>
+              <w:r><w:t>See UAS.STS</w:t><w:noBreakHyphen/><w:t>02.030; ARC</w:t><w:noBreakHyphen/><w:t>d </w:t><w:sym w:font="Wingdings" w:char="F0E0"/><w:t xml:space="preserve"> ARC-c.</w:t></w:r>
+            </w:p>
+            <!-- checkbox content control, smart tag, tracked changes -->
+            <w:p>
+              <w:sdt>
+                <w:sdtPr><w14:checkbox><w14:checked w14:val="1"/></w14:checkbox></w:sdtPr>
+                <w:sdtContent><w:r><w:t>☒</w:t></w:r></w:sdtContent>
+              </w:sdt>
+              <w:r><w:t xml:space="preserve"> Low; </w:t></w:r>
+              <w:smartTag w:uri="urn:test" w:element="place"><w:r><w:t>Cologne</w:t></w:r></w:smartTag>
+              <w:ins w:id="1" w:author="EASA"><w:r><w:t xml:space="preserve"> inserted</w:t></w:r></w:ins>
+              <w:del w:id="2" w:author="EASA"><w:r><w:delText xml:space="preserve"> deleted</w:delText></w:r></w:del>
+              <w:r><w:t>.</w:t></w:r>
+            </w:p>
+          </erules:topic>
+        </w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+</pkg:package>

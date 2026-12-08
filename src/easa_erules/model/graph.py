@@ -139,10 +139,17 @@ def lookup_refs(doc: RegulationDocument, designation: str) -> RefNodeGraph | Non
     graph = build_reference_graph(doc)
     if designation in graph:
         return graph[designation]
-    needle = designation.replace(" ", "-").upper()
+    from ..util.slugify import normalize_designation
+
+    # Raw and canonical form, so "CS-VLA 725" (as the text prints it) finds
+    # CS-VLA.725 — the same rule as api.find_rules.
+    needles = {designation.replace(" ", "-").upper()}
+    canonical = normalize_designation(designation)
+    if canonical:
+        needles.add(canonical.replace(" ", "-").upper())
     for key, node in graph.items():
-        if key.replace(" ", "-").upper() == needle:
+        if key.replace(" ", "-").upper() in needles:
             return node
-        if node.node_id.replace(" ", "-").upper() == needle:
+        if node.node_id.replace(" ", "-").upper() in needles:
             return node
     return None
