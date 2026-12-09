@@ -107,6 +107,7 @@ easa-erules refs cs-lsa "ASTM F2245" --json   # which topics cite a standard
 easa-erules standards F2746                    # ...in every cached EASA publication
 easa-erules standards --doc cs-23 --rule "CS 23.2140"   # standards of a rule and its AMC
 easa-erules standards F2746 --doc faa-lsa-standards     # editions the FAA accepts (MOSAIC)
+easa-erules standards --doc cs-lsa --compare            # CS-LSA's standards and where the FAA lists them
 easa-erules diff cs-23 --from amendment-5 --to amendment-6   # what changed
 easa-erules diff cs-23 --from amendment-5 --rule CS-23.2010 --json
 easa-erules validate ./out

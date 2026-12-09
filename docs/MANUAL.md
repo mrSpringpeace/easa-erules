@@ -308,6 +308,26 @@ section or take one out for one category. `federal_register` gives the
 citation, document number, docket and effective date. Nothing about the
 content of any standard is read, and this is not the text of 14 CFR part 22.
 
+**Both sides: `--compare`.** Adds `shared` to any `standards` result: for
+every standard in it, where the other authority lists the same standard
+number. An EASA result gets the FAA notices (`faa`: designation, edition,
+category, 14 CFR sections, the FAA notes); an FAA result gets every cached
+EASA publication (`easa`: publication, amendment, topic, designation as
+cited). `only_this_side` lists the standards the other side does not list;
+`not_searched` what could not be read (an EASA publication not cached, the
+FAA notice not fetched). The link is the standard number and nothing more:
+`relation` is always `"shared standard"`. It does not make a CS paragraph and
+a 14 CFR section equivalent, and the two editions are shown as printed
+(`ASTM F2316-12` in CS-LSA, `F2316-12 (2022)` in the FAA notice) without a
+claim that they are or are not the same. Nothing is inferred for a standard
+found on one side only.
+
+```bash
+easa-erules standards --doc cs-lsa --compare                       # CS-LSA's standards, FAA side
+easa-erules standards --doc cs-23 --rule "CS 23.2220" --compare
+easa-erules standards --doc faa-lsa-standards --rule "§ 22.110" --compare   # and where EASA cites them
+```
+
 Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
 `find_standards`.
 
@@ -346,7 +366,7 @@ agent pipeline goes quietly wrong.
 | `query <id\|path> "terms"` | Filtered/paginated FTS5 search or filter-only browse |
 | `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph; with a standard (`"ASTM F2245"`) every topic citing it |
 | `diff <id> --from SLUG [--to SLUG]` | Topics added, removed and changed between two cached versions; `--rule` for one topic's text changes |
-| `standards [STANDARD] [--doc ID] [--rule RULE]` | Where EASA text cites an industry standard (ASTM), with the edition it names; across every cached EASA publication, one publication, or one rule and its AMC/GM. `--doc faa-lsa-standards`: the standards the FAA accepts for light-sport category aircraft, per category and 14 CFR section |
+| `standards [STANDARD] [--doc ID] [--rule RULE] [--compare]` | Where EASA text cites an industry standard (ASTM), with the edition it names; across every cached EASA publication, one publication, or one rule and its AMC/GM. `--doc faa-lsa-standards`: the standards the FAA accepts for light-sport category aircraft, per category and 14 CFR section. `--compare`: the other authority's side of the same standards |
 | `validate DIR` | Check a conversion output directory |
 
 MCP server (optional extra): `easa-erules-mcp` exposes the catalog, local and

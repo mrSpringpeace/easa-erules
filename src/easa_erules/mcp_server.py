@@ -35,6 +35,8 @@ comparative context, but say so explicitly. One narrow exception:
 Register notice of the ASTM standards it accepts for light-sport category
 aircraft (MOSAIC): standard, edition, title, the 14 CFR section each is listed
 against, and the FAA's notes, as printed. Not the text of 14 CFR part 22.
+A CS paragraph and a 14 CFR section that list the same standard share that
+standard; say "shared standard", never that they are equivalent.
 
 Every result carries `schema_version`, `status` and `warnings`; results that
 read a document also carry `source`, and failures carry `error`.
@@ -274,6 +276,7 @@ def _build_server() -> Any:
             limit: int = 200,
             offset: int = 0,
             fetch: bool = False,
+            compare: bool = False,
         ) -> dict[str, Any]:
             """Where EASA text cites an industry standard (ASTM), and in which edition.
 
@@ -285,6 +288,12 @@ def _build_server() -> Any:
             standards (Federal Register NOA) per aircraft category; `rule` is
             then a 14 CFR section ("§ 22.110"). Read its `notes`: an FAA note
             can add a standard to a section or take one out.
+            `compare=true` adds `shared`: for each standard in the result,
+            where the other authority lists the same standard number (EASA
+            result → FAA notices; FAA result → cached EASA publications), and
+            `only_this_side`. Call such a link a "shared standard", never an
+            equivalence of a CS paragraph and a 14 CFR section; give both
+            editions as printed and do not say whether they are the same.
             Results carry the standard, the edition and the title only as the
             EASA text prints them (`edition`/`title` null when it does not).
             Say nothing about the content, sections or requirements of a
@@ -300,6 +309,7 @@ def _build_server() -> Any:
                 limit=limit,
                 offset=offset,
                 auto_fetch=fetch,
+                compare=compare,
             )
 
     @server.tool()

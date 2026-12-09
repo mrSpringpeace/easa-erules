@@ -24,6 +24,12 @@ All notable changes to this project will be documented in this file.
   sections it is listed against and the FAA's notes, or with `--rule
   "§ 22.110"` one section. Other commands refuse it. Catalog health checks
   it and reports a newer FAA notice the catalog does not list.
+- `standards --compare` (MCP `compare`): the EASA and FAA sides of the same
+  standards, joined by standard number. An EASA result gets where the FAA
+  notices list each standard (edition, category, 14 CFR sections, notes); an
+  FAA result gets where cached EASA publications cite it. Labelled "shared
+  standard", never an equivalence; both editions as printed; standards on
+  one side only are listed as such.
 - Reference detection: "ASTM F44 F3264" (committee, then the standard, as the
   CS-23 AMC tables print it) is a citation of F3264.
 

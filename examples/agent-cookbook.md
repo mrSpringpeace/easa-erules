@@ -98,6 +98,19 @@ easa-erules standards --doc faa-lsa-standards --rule "§ 22.110" --json
 Quote the FAA `notes` attached to an entry: one can add a standard to a
 section or remove one for a single aircraft category.
 
+The interface between the two: `--compare` (MCP `compare: true`) puts the
+other side next to a result, joined by standard number.
+
+```bash
+easa-erules standards --doc cs-23 --rule "CS 23.2220" --compare --json
+easa-erules standards --doc faa-lsa-standards --rule "§ 22.110" --compare --json
+```
+
+Report such a link as a *shared standard*: "AMC1 CS-23.2220 cites ASTM
+F3331-18; the FAA lists F3331-18 (2023) for § 22.110 (airplanes)". Never as
+"CS 23.2220 is equivalent to § 22.110", and never say whether the two editions
+are the same.
+
 ## 5. Bulk convert for offline reading
 
 ```bash

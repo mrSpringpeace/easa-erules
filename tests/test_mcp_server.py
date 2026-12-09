@@ -179,6 +179,8 @@ def test_instructions_keep_standards_to_what_easa_prints():
 
     text = " ".join(INSTRUCTIONS.split())
     assert "Do not describe what a standard contains" in text
+    # A CS paragraph and a 14 CFR section sharing a standard are not equivalent.
+    assert 'say "shared standard", never that they are equivalent' in text
 
 
 def test_standards_tool_can_be_switched_off(monkeypatch: pytest.MonkeyPatch):

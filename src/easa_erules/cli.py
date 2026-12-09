@@ -889,6 +889,12 @@ def standards_command(
     fetch_if_missing: bool = typer.Option(
         False, "--fetch", help="Fetch the --doc publication if it is not cached"
     ),
+    compare: bool = typer.Option(
+        False,
+        "--compare",
+        help="Also show where the other authority (EASA or FAA) lists the same "
+        "standard: a shared standard, not an equivalence",
+    ),
 ):
     """Where EASA text cites an industry standard (ASTM), with the edition it names.
 
@@ -907,6 +913,7 @@ def standards_command(
             limit=limit,
             offset=offset,
             auto_fetch=fetch_if_missing,
+            compare=compare,
         )
     except ToolError as exc:
         _fail(exc, json_out)
@@ -915,6 +922,8 @@ def standards_command(
         _emit(payload, status)
         return
     _print_standards(payload)
+    if "shared" in payload:
+        _print_shared(payload["shared"])
     code = exit_code(status)
     if code:
         raise typer.Exit(code)
@@ -976,6 +985,50 @@ def _print_standards(payload: dict[str, Any]) -> None:
     if page.get("next_offset") is not None:
         console.print(f"[dim]More: --offset {page['next_offset']}[/dim]")
     console.print(f"[dim]{escape(payload['scope'])}[/dim]")
+
+
+def _print_shared(shared: dict[str, Any]) -> None:
+    """The other authority's side of the same standard numbers."""
+    from rich.markup import escape
+
+    faa = shared["other_side"] == "faa"
+    console.print(
+        f"\n[bold]Shared standards: where {'the FAA accepts' if faa else 'EASA cites'} "
+        "the same standard[/bold]"
+    )
+    table = Table(show_header=True, header_style="bold")
+    columns = (
+        ("Standard", "FAA lists", "Categories", "14 CFR", "FAA notes")
+        if faa
+        else ("Standard", "EASA cites", "Publication", "Topic", "Amendment")
+    )
+    for column in columns:
+        table.add_column(column)
+    for item in shared["standards"]:
+        if faa:
+            # Categories that list the standard identically share one row.
+            rows: dict[tuple, list[str]] = {}
+            for entry in item["faa"]:
+                key = (entry["designation"], ", ".join(entry["sections"]),
+                       ", ".join(entry["notes"]))
+                rows.setdefault(key, []).append(entry["category"])
+            for (designation, sections, notes), categories in rows.items():
+                table.add_row(*(escape(v) for v in (
+                    item["standard"], designation, ", ".join(categories), sections, notes)))
+            continue
+        for entry in item["easa"]:
+            row = (entry["designation"], entry["regulation_id"],
+                   entry["topic"]["designation"], entry["amendment"])
+            table.add_row(escape(item["standard"]), *(escape(str(v or "")) for v in row))
+    if shared["standards"]:
+        console.print(table)
+    if shared["only_this_side"]:
+        side = "FAA notices" if faa else "cached EASA publications"
+        console.print(f"Not listed in the {side}: {escape(', '.join(shared['only_this_side']))}")
+    for skipped in shared["not_searched"]:
+        console.print(f"[dim]not searched: {escape(skipped['regulation_id'])} "
+                      f"({escape(skipped['status'])})[/dim]")
+    console.print(f"[dim]{escape(shared['note'])}[/dim]")
 
 
 def _print_accepted_standards(payload: dict[str, Any]) -> None:

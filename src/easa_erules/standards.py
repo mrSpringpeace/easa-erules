@@ -356,6 +356,35 @@ def find_standards(
     limit: int = 200,
     offset: int = 0,
     auto_fetch: bool = False,
+    compare: bool = False,
+) -> dict[str, Any]:
+    """Where EASA cites an industry standard (ASTM), or where the FAA accepts one.
+
+    With ``compare`` the result also carries ``shared``: for every standard in
+    it, where the other authority lists the same standard number (see
+    :func:`_shared`). Same number only: never an equivalence.
+    """
+    payload = _find_standards(
+        standard, regulation=regulation, version=version, rule=rule, edition=edition,
+        limit=limit, offset=offset, auto_fetch=auto_fetch,
+    )
+    if compare:
+        payload["shared"] = _shared(payload, auto_fetch=auto_fetch)
+        if payload["shared"].get("warnings"):
+            payload["warnings"] = [*payload["warnings"], *payload["shared"]["warnings"]]
+    return payload
+
+
+def _find_standards(
+    standard: str | None = None,
+    *,
+    regulation: str | None = None,
+    version: str | None = None,
+    rule: str | None = None,
+    edition: str | None = None,
+    limit: int = 200,
+    offset: int = 0,
+    auto_fetch: bool = False,
 ) -> dict[str, Any]:
     """Where EASA text cites an industry standard (ASTM), with edition.
 
@@ -672,3 +701,143 @@ def _noa_standards(
         all_notes=document.notes,
         unread=document.unread,
     )
+
+
+# --------------------------------------------------------------------------
+# EASA <-> FAA: the same standard number on both sides
+# --------------------------------------------------------------------------
+
+SHARED_RELATION = "shared standard"
+
+#: What a ``shared`` block means, and what it does not.
+SHARED_NOTE = (
+    "Both sides list the same standard number. That is all this says: not "
+    "that a CS paragraph and a 14 CFR section are equivalent, nor that the "
+    "editions are the same. Editions are printed as each source prints them."
+)
+
+
+def _numbers_in(payload: dict[str, Any]) -> list[str]:
+    numbers: list[str] = []
+    if "categories" in payload:
+        for category in payload["categories"]:
+            items = list(category["standards"])
+            for entry in category["regulations"]:
+                items.extend(entry["standards"])
+            numbers.extend(item["standard"] for item in items)
+    else:
+        numbers.extend(item["standard"] for item in payload.get("summary", []))
+    return sorted(set(numbers))
+
+
+def _noa_ids() -> list[str]:
+    from .noa import NOA_TYPE
+    from .sources.registry import list_sources
+
+    return [s["id"] for s in list_sources() if s.get("type") == NOA_TYPE]
+
+
+def _faa_side(numbers: list[str], auto_fetch: bool) -> tuple[dict[str, list], list, list]:
+    """Per standard number, where each FAA notice lists it."""
+    from .contract import ToolError
+
+    found: dict[str, list[dict[str, Any]]] = {n: [] for n in numbers}
+    searched: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
+    for noa in _noa_ids():
+        try:
+            listing = _noa_standards(noa, None, None, None, None, auto_fetch, {})
+        except ToolError as exc:
+            skipped.append({"regulation_id": noa, "status": exc.status.value,
+                            "reason": exc.message})
+            continue
+        fr = listing["federal_register"]
+        searched.append({"regulation_id": noa, "amendment": listing["source"]["amendment"],
+                         "federal_register": fr})
+        for category in listing["categories"]:
+            for item in category["standards"]:
+                if item["standard"] not in found:
+                    continue
+                notes = list(item["notes"]) + [
+                    n for extra in item["section_notes"] for n in extra["notes"]
+                ]
+                found[item["standard"]].append({
+                    "regulation_id": noa,
+                    "federal_register": fr.get("citation"),
+                    "category": category["category"],
+                    "integration_standard": category["integration_standard"],
+                    "designation": item["designation"],
+                    "edition": item["edition"],
+                    "reapproved": item["reapproved"],
+                    "title": item["title"],
+                    "sections": item["sections"],
+                    "notes": {n: listing["all_notes"][n] for n in notes
+                              if n in listing["all_notes"]},
+                })
+    return found, searched, skipped
+
+
+def _easa_side(numbers: list[str]) -> tuple[dict[str, list], list, list]:
+    """Per standard number, where cached EASA publications cite it."""
+    from . import api
+    from .contract import ToolError
+    from .sources.provenance import build_provenance
+    from .sources.registry import list_sources
+
+    found: dict[str, list[dict[str, Any]]] = {n: [] for n in numbers}
+    searched: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
+    for doc in [s["id"] for s in list_sources() if str(s.get("authority", "")).upper() == "EASA"]:
+        try:
+            path = api.resolve_source_path(doc)
+            key = api.document_key(doc, path)
+            citations = _indexed_citations(path, key)
+        except ToolError as exc:
+            skipped.append({"regulation_id": doc, "status": exc.status.value,
+                            "reason": exc.message})
+            continue
+        except Exception as exc:  # one unreadable publication
+            skipped.append({"regulation_id": doc, "status": "parse_error", "reason": str(exc)})
+            continue
+        source = build_provenance(path, document_key=key).to_dict()
+        searched.append({"regulation_id": source["regulation_id"],
+                         "amendment": source["amendment"]})
+        for citation in citations:
+            if citation.number in found:
+                found[citation.number].append({
+                    "regulation_id": source["regulation_id"],
+                    "amendment": source["amendment"],
+                    **citation.to_dict(),
+                })
+    return found, searched, skipped
+
+
+def _shared(payload: dict[str, Any], *, auto_fetch: bool) -> dict[str, Any]:
+    """The other authority's side of every standard in ``payload``.
+
+    An EASA result gets the FAA notices; an FAA result gets every cached EASA
+    publication. A standard on one side only is reported as such, and
+    nothing is inferred from it.
+    """
+    numbers = _numbers_in(payload)
+    from_faa = "categories" in payload
+    if from_faa:
+        other, searched, skipped = _easa_side(numbers)
+        other_side = "easa"
+    else:
+        other, searched, skipped = _faa_side(numbers, auto_fetch)
+        other_side = "faa"
+    warnings = []
+    if skipped:
+        warnings.append(f"{other_side}_not_searched")
+    standards = [{"standard": n, other_side: other[n]} for n in numbers if other[n]]
+    return {
+        "relation": SHARED_RELATION,
+        "note": SHARED_NOTE,
+        "other_side": other_side,
+        "standards": standards,
+        "only_this_side": [n for n in numbers if not other[n]],
+        "searched": searched,
+        "not_searched": skipped,
+        "warnings": warnings,
+    }

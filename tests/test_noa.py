@@ -145,8 +145,8 @@ def test_version_must_be_a_document_number(cache: Path):
 # --------------------------------------------------------------------------
 
 
-def _cached(root: Path) -> None:
-    data = FIXTURE.read_bytes()
+def _cached(root: Path, data: bytes | None = None) -> None:
+    data = data if data is not None else FIXTURE.read_bytes()
     meta = {
         "document": SOURCE_ID,
         "authority": "FAA",
@@ -235,3 +235,83 @@ def test_info_for_every_kind_of_entry(cache: Path, doc_id: str, line: str):
     out = CliRunner().invoke(app, ["info", doc_id], env={"COLUMNS": "200"})
     assert out.exit_code == 0, out.output
     assert line in out.output
+
+
+# --------------------------------------------------------------------------
+# compare: the same standard number on the EASA and the FAA side (B3)
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def both_sides(cache: Path) -> Path:
+    """cs-vla citing ASTM F2245-12d; an FAA notice listing F2245-26b."""
+    import test_standards
+
+    api.clear_memory_cache()
+    test_standards._cached(
+        cache, "amendment-1",
+        test_standards.FIXTURE.read_bytes().replace(b"</w:body>", test_standards.AMC_TOPIC),
+    )
+    _cached(cache, FIXTURE.read_bytes().replace(b"F9003", b"F2245"))
+    yield cache
+    api.clear_memory_cache()
+
+
+def test_easa_result_gets_the_faa_side(both_sides: Path):
+    result = api.find_standards("F2245", regulation="cs-vla", compare=True)
+    shared = result["shared"]
+    assert shared["relation"] == "shared standard"
+    assert "not that a CS paragraph and a 14 CFR section are equivalent" in shared["note"]
+    assert shared["other_side"] == "faa"
+    [item] = shared["standards"]
+    [faa] = item["faa"]
+    # Both editions as printed, side by side; nothing says they are the same.
+    assert result["summary"][0]["editions"] == ["12d"]
+    assert (faa["designation"], faa["edition"], faa["category"]) == ("F2245-26b", "26b", "Airplanes")
+    assert faa["sections"] == ["§ 21.190(c)", "§ 22.110"]
+    assert faa["notes"] == {"14": "Example: F2245-26b is part of the MOC for § 22.110."}
+    assert shared["only_this_side"] == []
+
+
+def test_faa_result_gets_the_easa_side(both_sides: Path):
+    result = api.find_standards(regulation=SOURCE_ID, rule="22.110", compare=True)
+    shared = result["shared"]
+    assert shared["other_side"] == "easa"
+    [item] = shared["standards"]
+    [easa] = item["easa"]
+    assert (easa["regulation_id"], easa["designation"]) == ("cs-vla", "ASTM F2245-12d")
+    assert easa["topic"]["designation"] == "AMC1 CS-VLA.305"
+    full = api.find_standards(regulation=SOURCE_ID, compare=True)["shared"]
+    assert full["only_this_side"] == ["F9001", "F9002"]
+    # Publications not cached are named, never silently skipped.
+    assert "easa_not_searched" in full["warnings"]
+
+
+def test_one_side_only_and_faa_not_cached(cache: Path):
+    import test_standards
+
+    test_standards._cached(
+        cache, "amendment-1",
+        test_standards.FIXTURE.read_bytes().replace(b"</w:body>", test_standards.AMC_TOPIC),
+    )
+    api.clear_memory_cache()
+    shared = api.find_standards("F2245", regulation="cs-vla", compare=True)["shared"]
+    assert shared["standards"] == [] and shared["only_this_side"] == ["F2245"]
+    assert shared["not_searched"][0]["status"] == "not_cached"
+    assert "faa_not_searched" in shared["warnings"]
+
+
+def test_without_compare_there_is_no_shared_block(both_sides: Path):
+    assert "shared" not in api.find_standards("F2245", regulation="cs-vla")
+
+
+def test_cli_compare(both_sides: Path):
+    from typer.testing import CliRunner
+
+    from easa_erules.cli import app
+
+    out = CliRunner().invoke(app, ["standards", "F2245", "--doc", "cs-vla", "--compare"],
+                             env={"COLUMNS": "200"})
+    assert out.exit_code == 0, out.output
+    assert "Shared standards" in out.output and "F2245-26b" in out.output
+    assert "not that a CS paragraph" in out.output

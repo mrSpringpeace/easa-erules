@@ -1308,6 +1308,7 @@ def find_standards(
     limit: int = 200,
     offset: int = 0,
     auto_fetch: bool = False,
+    compare: bool = False,
 ) -> dict[str, Any]:
     """Where EASA text cites an industry standard (ASTM); see :mod:`.standards`."""
     from .standards import find_standards as _find
@@ -1321,4 +1322,5 @@ def find_standards(
         limit=limit,
         offset=offset,
         auto_fetch=auto_fetch,
+        compare=compare,
     )

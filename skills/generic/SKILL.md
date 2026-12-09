@@ -34,7 +34,7 @@ Use **easa-erules** whenever a task needs authoritative EASA Easy Access Rules c
 4. Subject search: `easa-erules query <id> "<terms>" --json`.
 5. Cross-refs: `easa-erules refs <id> <RULE> --json`.
 6. Changes between amendments: `easa-erules diff <id> --from <slug> --to <slug> --json`, then `--rule <RULE>` for the text; cite both `source.from` and `source.to`.
-7. Industry standards (ASTM) EASA cites: `easa-erules standards <F-number> --json` (or `--doc <id> [--rule <RULE>]`); state only designation, edition and printed title with the citing topic, never the standard's content.
+7. Industry standards (ASTM) EASA cites: `easa-erules standards <F-number> --json` (or `--doc <id> [--rule <RULE>]`); state only designation, edition and printed title with the citing topic, never the standard's content. FAA-accepted standards for light-sport aircraft (MOSAIC): `--doc faa-lsa-standards`; add `--compare` for the other authority's side, and call that link a "shared standard", never an equivalence.
 8. Full local tree only when needed: `easa-erules convert <id> -o ./out --split`.
 9. After full convert: `easa-erules validate ./out`.
 10. Base interpretation only on returned source content.
