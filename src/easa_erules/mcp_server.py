@@ -52,6 +52,12 @@ tool returned.
 If the text could not be obtained (`not_cached`, `fetch_failed` or any other
 failure status), say so and name the status. Do not fill in requirement text,
 numbers or paragraph lists from memory, not even as an "unverified" summary.
+
+Industry standards (ASTM): report only the designation, the edition and the
+title as an EASA result prints them, with the citing topic and its `source`.
+Do not describe what a standard contains, its sections or requirements, and
+do not add standards, editions, titles or links between regulations that no
+tool returned.
 """
 
 
@@ -249,6 +255,44 @@ def _build_server() -> Any:
             offset=offset,
             auto_fetch=fetch,
         )
+
+    from .standards import standards_enabled
+
+    if standards_enabled():
+
+        @server.tool()
+        async def find_standards(
+            standard: str | None = None,
+            regulation: str | None = None,
+            version: str | None = None,
+            rule: str | None = None,
+            edition: str | None = None,
+            limit: int = 200,
+            offset: int = 0,
+            fetch: bool = False,
+        ) -> dict[str, Any]:
+            """Where EASA text cites an industry standard (ASTM), and in which edition.
+
+            `standard` ("F2245", "ASTM F2245-12d") alone searches every cached
+            EASA publication. `regulation` limits it to one; without `standard`
+            it lists every standard that publication cites. `regulation` +
+            `rule` gives the standards of that rule and its related AMC/GM.
+            Results carry the standard, the edition and the title only as the
+            EASA text prints them (`edition`/`title` null when it does not).
+            Say nothing about the content, sections or requirements of a
+            standard: they are not in this data, and must not come from memory.
+            """
+            return await async_guard(
+                api.find_standards,
+                standard,
+                regulation=regulation,
+                version=version,
+                rule=rule,
+                edition=edition,
+                limit=limit,
+                offset=offset,
+                auto_fetch=fetch,
+            )
 
     @server.tool()
     async def fetch_regulation(

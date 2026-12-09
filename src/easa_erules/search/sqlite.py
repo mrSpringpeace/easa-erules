@@ -1,11 +1,11 @@
-"""SQLite connection and schema v2 for a version-specific FTS5 index."""
+"""SQLite connection and schema v3 for a version-specific FTS5 index."""
 
 from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
 
-INDEX_SCHEMA_VERSION = "2"
+INDEX_SCHEMA_VERSION = "3"
 
 SCHEMA_SQL = """
 PRAGMA foreign_keys = ON;
@@ -84,6 +84,25 @@ CREATE TABLE IF NOT EXISTS assets_idx (
     size                INTEGER
 );
 
+-- Industry standards cited in the text (easa_erules.standards). Standard,
+-- edition and title only as the publication prints them.
+CREATE TABLE IF NOT EXISTS standards_idx (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    document_rowid      INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    ordinal             INTEGER NOT NULL,
+    topic_node_id       TEXT NOT NULL,
+    topic_designation   TEXT,
+    material_category   TEXT,
+    cited_text          TEXT NOT NULL,
+    designation         TEXT NOT NULL,
+    number              TEXT NOT NULL,
+    edition             TEXT,
+    title               TEXT,
+    relation            TEXT NOT NULL,
+    occurrences         INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS standards_number_idx ON standards_idx(number);
 CREATE INDEX IF NOT EXISTS topics_material_category_idx ON topics(material_category);
 CREATE INDEX IF NOT EXISTS topics_structure_kind_idx ON topics(structure_kind);
 CREATE INDEX IF NOT EXISTS topics_features_idx ON topics(has_table, has_figure);

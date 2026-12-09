@@ -204,6 +204,7 @@ def test_unamended_citation_resolves_to_the_only_amendment():
         ("ASTM International F2245-12d", ["ASTM F2245-12d"]),
         ("F3061/F3061M-20 Systems and equipment", ["ASTM F3061/F3061M-20"]),
         ("ASTM F44 consensus standards", []),  # a committee, not a standard
+        ("ASTM F44 F3264", ["ASTM F3264"]),  # committee, then the standard (CS-23 AMC)
         ("part F2245 without an edition", []),
     ],
 )

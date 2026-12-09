@@ -1234,3 +1234,29 @@ def query_regulation(
         warnings=prov.warnings,
         **result.to_dict(),
     )
+
+
+def find_standards(
+    standard: str | None = None,
+    *,
+    regulation: str | None = None,
+    version: str | None = None,
+    rule: str | None = None,
+    edition: str | None = None,
+    limit: int = 200,
+    offset: int = 0,
+    auto_fetch: bool = False,
+) -> dict[str, Any]:
+    """Where EASA text cites an industry standard (ASTM); see :mod:`.standards`."""
+    from .standards import find_standards as _find
+
+    return _find(
+        standard,
+        regulation=regulation,
+        version=version,
+        rule=rule,
+        edition=edition,
+        limit=limit,
+        offset=offset,
+        auto_fetch=auto_fetch,
+    )

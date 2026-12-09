@@ -252,6 +252,38 @@ a catalog id, or when `--to` is left out and no cached version is marked latest
 (every version was fetched with `--version`): the message lists the cached
 versions.
 
+### `standards`: what EASA prints about a standard, nothing more
+
+`standards` reports, for each citation of an industry standard (ASTM) in EASA
+text, the citing topic, the text as printed (`cited_text`), the standard
+number (`standard`, editions and `/M` variants grouped), the `edition` and the
+`title`. Edition and title are given only as the EASA text prints them: `null`
+when the citation names no edition, and a title only when it fills the rest of
+the line or table cell after the citation. Nothing about the content of a
+standard is collected. Where EASA names sections of a standard (the AMC tables
+of CS-23, "AMC1 to ASTM F2245-12d Sub-chapter …" in CS-LSA), only the standard
+and its edition are taken; the full EASA text stays available through
+`extract`.
+
+`relation` is `amc_to_standard` for an AMC/GM that EASA designates as AMC *to*
+the standard (its `occurrences` is 0 when the body does not cite it again),
+otherwise `cited`. Standards are found by pattern (`ASTM F2245-12d`,
+`ASTM F44 F3264`, dated `F3061/F3061M-24a`); a citation written another way is
+not found, so `no_match` is not evidence that EASA does not cite a standard.
+
+Without `--doc` every EASA publication in the catalog is searched at its
+latest cached version. Each group in `results` carries its own `source`;
+`searched` lists what was read and `not_searched` what was not (not cached,
+PDF only), with the warning `publications_not_searched`. With `--doc` the
+result also has the top-level `source`. With `--rule` (needs `--doc`) the
+rule, its AMC/GM and related rules are listed under `topics`. `summary` gives
+per standard the forms it is cited as, its editions, printed titles and
+publications. Citations are stored in the search index of each version, so the
+first run over a publication builds it.
+
+Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
+`find_standards`.
+
 ### `status` and exit codes
 
 | `status` | exit | Meaning |
@@ -287,6 +319,7 @@ agent pipeline goes quietly wrong.
 | `query <id\|path> "terms"` | Filtered/paginated FTS5 search or filter-only browse |
 | `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph; with a standard (`"ASTM F2245"`) every topic citing it |
 | `diff <id> --from SLUG [--to SLUG]` | Topics added, removed and changed between two cached versions; `--rule` for one topic's text changes |
+| `standards [STANDARD] [--doc ID] [--rule RULE]` | Where EASA text cites an industry standard (ASTM), with the edition it names; across every cached EASA publication, one publication, or one rule and its AMC/GM |
 | `validate DIR` | Check a conversion output directory |
 
 MCP server (optional extra): `easa-erules-mcp` exposes the catalog, local and
@@ -312,6 +345,9 @@ easa-erules query cs-vla "factor of safety" --offset 0 --limit 20 --json
 easa-erules query cs-vla "" --material amc --structure appendix --json
 easa-erules refs cs-vla CS-VLA.303 --json
 easa-erules refs cs-lsa "ASTM F2245" --json      # topics citing any edition
+easa-erules standards F2746                       # every cached EASA publication
+easa-erules standards --doc cs-23                 # every standard CS-23 cites
+easa-erules standards --doc cs-23 --rule "CS 23.2140" --json
 easa-erules validate ./out
 ```
 
@@ -387,6 +423,7 @@ Philosophy: **no silent content loss** — unknown structures become warnings/er
 ## 7. Agent rules of engagement
 
 1. Prefer `query` / `extract` / `refs` with JSON over dumping full regulations into the model context.
+   About an industry standard, state only what `standards` returns (designation, edition, printed title, citing topic); never its content.
 2. Never hand-write or “fix” regulatory text from model memory.
 3. After bulk `convert`, run `validate`.
 4. Ground answers only on tool output; cite designation + source title when answering.

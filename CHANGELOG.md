@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- `standards`: where EASA text cites an industry standard (ASTM), with the
+  edition it names (CLI `easa-erules standards`, `api.find_standards`, MCP
+  `find_standards`). Searches every cached EASA publication, one publication
+  (listing every standard it cites) or one rule with its AMC/GM. Reports the
+  citing topic, the text as printed, the standard number, the edition, and the
+  title only where EASA prints it after the citation. Nothing about the content
+  or sections of a standard. AMC that EASA designates "AMC1 to ASTM …" are
+  marked `amc_to_standard`. `EASA_ERULES_DISABLE_STANDARDS=1` removes the
+  command and the tool. The search index stores the citations (schema 3, so
+  indexes are rebuilt once).
+- Reference detection: "ASTM F44 F3264" (committee, then the standard, as the
+  CS-23 AMC tables print it) is a citation of F3264.
+
+### Fixed
+- Commands reading the cache created an HTTPS client each time, which loads
+  the certificate store (about 0.3 s); it is now created only for downloads.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

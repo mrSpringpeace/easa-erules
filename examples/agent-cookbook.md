@@ -72,6 +72,20 @@ only the wording matters, then ask for each topic of interest with `--rule`.
 Cite both sides: `source.from` and `source.to`. A designation can change while
 the item stays the same (`renamed`): `--rule` finds it under either name.
 
+## 4c. Which industry standards EASA cites
+
+```bash
+easa-erules standards F2746 --json                          # every cached EASA publication
+easa-erules standards --doc cs-23 --json                    # every standard CS-23 cites
+easa-erules standards --doc cs-23 --rule "CS 23.2140" --json   # a rule and its AMC/GM
+```
+
+Each citation gives the citing topic, the standard, the `edition` and the
+`title` only as EASA prints them (`null` otherwise). Report exactly that, with
+the group's `source`. Say nothing about what the standard contains; for the
+EASA wording around the citation, `extract` the topic. Read `not_searched`
+before saying a standard is cited nowhere else.
+
 ## 5. Bulk convert for offline reading
 
 ```bash

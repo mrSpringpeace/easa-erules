@@ -75,16 +75,31 @@ class EasaDownloader:
     ):
         self.cache_root = Path(cache_root) if cache_root else default_cache_root()
         self._owns_client = client is None and resolver is None
-        self.client = client or httpx.Client(
-            follow_redirects=True,
-            timeout=timeout,
-            headers={"User-Agent": DEFAULT_USER_AGENT},
-        )
-        self.resolver = resolver or EasaSourceResolver(client=self.client)
+        self._timeout = timeout
+        # Created on first network use: building an HTTPS client loads the CA
+        # store (about 0.3 s), which cache-only reads should not pay for.
+        self._client = client
+        self._resolver = resolver
+
+    @property
+    def client(self) -> httpx.Client:
+        if self._client is None:
+            self._client = httpx.Client(
+                follow_redirects=True,
+                timeout=self._timeout,
+                headers={"User-Agent": DEFAULT_USER_AGENT},
+            )
+        return self._client
+
+    @property
+    def resolver(self) -> EasaSourceResolver:
+        if self._resolver is None:
+            self._resolver = EasaSourceResolver(client=self.client)
+        return self._resolver
 
     def close(self) -> None:
-        if self._owns_client:
-            self.client.close()
+        if self._owns_client and self._client is not None:
+            self._client.close()
 
     def __enter__(self) -> EasaDownloader:
         return self

@@ -104,6 +104,8 @@ easa-erules extract cs-vla CS-VLA.303 --format json
 easa-erules query cs-vla "factor of safety" --material certification_specification --json
 easa-erules refs cs-vla CS-VLA.303 --json
 easa-erules refs cs-lsa "ASTM F2245" --json   # which topics cite a standard
+easa-erules standards F2746                    # ...in every cached EASA publication
+easa-erules standards --doc cs-23 --rule "CS 23.2140"   # standards of a rule and its AMC
 easa-erules diff cs-23 --from amendment-5 --to amendment-6   # what changed
 easa-erules diff cs-23 --from amendment-5 --rule CS-23.2010 --json
 easa-erules validate ./out
@@ -208,6 +210,7 @@ out/
 | `query` | Paginated/filterable FTS5 search and filter-only browse |
 | `refs` | Outgoing / incoming cross-reference graph |
 | `diff` | Topics added, removed and changed between two cached versions |
+| `standards` | Where EASA cites an industry standard (ASTM), with the edition it names |
 | `validate` | Check a conversion output directory |
 
 Design principles, adapters and the full output contract: [`docs/MANUAL.md`](docs/MANUAL.md).

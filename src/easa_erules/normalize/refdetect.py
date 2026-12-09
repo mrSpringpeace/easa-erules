@@ -69,7 +69,8 @@ _ASTM_NUMBER = r"[A-G]\d{3,5}(?:/[A-G]\d{3,5}M)?"
 _ASTM_EDITION = r"-\d{2}[a-z]?(?:\d{1,2})?"
 _STANDARD_RE = re.compile(
     r"(?<![\w/-])"
-    rf"(?:ASTM\s+(?:International\s+)?(?P<num>{_ASTM_NUMBER}(?:{_ASTM_EDITION})?)"
+    # "ASTM F44 F3264": the AMC tables of CS-23 put the committee first.
+    rf"(?:ASTM\s+(?:International\s+)?(?:F\d{{2}}\s+)?(?P<num>{_ASTM_NUMBER}(?:{_ASTM_EDITION})?)"
     rf"|(?P<dated>F\d{{4}}(?:/F\d{{4}}M)?{_ASTM_EDITION}))"
     r"(?![\w/])"
 )

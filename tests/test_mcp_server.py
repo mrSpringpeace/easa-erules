@@ -29,6 +29,7 @@ EXPECTED_TOOLS = {
     "rule_references",
     "fetch_regulation",
     "diff_regulation",
+    "find_standards",
 }
 
 
@@ -135,3 +136,56 @@ def test_diff_matches_the_library_result(
     api.clear_memory_cache()
     assert via_mcp == direct
     assert via_mcp["summary"]["changed"] == 1
+
+
+def test_standards_match_the_library_result(
+    server: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    import hashlib
+
+    import yaml
+
+    monkeypatch.setenv("EASA_ERULES_CACHE", str(tmp_path))
+    api.clear_memory_cache()
+    data = FIXTURE.read_bytes().replace(
+        b"</w:body>",
+        b"<erules:topic><erules:id>CS-VLA.310</erules:id>"
+        b"<erules:title>CS-VLA.310 Example</erules:title>"
+        b"<w:p><w:r><w:t>See ASTM F2245-12d.</w:t></w:r></w:p></erules:topic></w:body>",
+    )
+    directory = tmp_path / "cs-vla" / "versions" / "amendment-1"
+    directory.mkdir(parents=True)
+    (directory / "source.xml").write_bytes(data)
+    (directory / "meta.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "document": "cs-vla",
+                "version": {"label": "amendment-1", "slug": "amendment-1"},
+                "integrity": {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)},
+            }
+        ),
+        encoding="utf-8",
+    )
+    args = {"standard": "F2245", "regulation": "cs-vla", "version": "amendment-1"}
+    via_mcp = _call(server, "find_standards", args)
+    direct = api.find_standards("F2245", regulation="cs-vla", version="amendment-1")
+    api.clear_memory_cache()
+    assert via_mcp == direct
+    assert via_mcp["total"] == 1
+
+
+def test_instructions_keep_standards_to_what_easa_prints():
+    from easa_erules.mcp_server import INSTRUCTIONS
+
+    text = " ".join(INSTRUCTIONS.split())
+    assert "Do not describe what a standard contains" in text
+
+
+def test_standards_tool_can_be_switched_off(monkeypatch: pytest.MonkeyPatch):
+    from easa_erules.mcp_server import _build_server
+    from easa_erules.standards import DISABLE_ENV
+
+    monkeypatch.setenv(DISABLE_ENV, "1")
+    names = {t.name for t in asyncio.run(_build_server().list_tools())}
+    assert "find_standards" not in names
+    assert "rule_references" in names

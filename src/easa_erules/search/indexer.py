@@ -224,6 +224,33 @@ def _index_document(
                     ),
                 )
 
+    from ..standards import collect_citations
+
+    for ordinal, citation in enumerate(collect_citations(document, document_key), start=1):
+        conn.execute(
+            """
+            INSERT INTO standards_idx(
+                document_rowid, ordinal, topic_node_id, topic_designation,
+                material_category, cited_text, designation, number, edition,
+                title, relation, occurrences
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                document_rowid,
+                ordinal,
+                citation.topic_node_id,
+                citation.topic_designation,
+                citation.material_category,
+                citation.cited_text,
+                citation.designation,
+                citation.number,
+                citation.edition,
+                citation.title,
+                citation.relation,
+                citation.occurrences,
+            ),
+        )
+
     if assets is not None:
         for name, asset in assets.assets.items():
             conn.execute(

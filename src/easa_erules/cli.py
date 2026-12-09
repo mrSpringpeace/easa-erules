@@ -862,6 +862,119 @@ def query(
     console.print(table)
 
 
+def standards_command(
+    standard: str | None = typer.Argument(
+        None, help="ASTM designation: F2245, ASTM F2245-12d, F3061/F3061M-24a"
+    ),
+    regulation: str | None = typer.Option(
+        None, "--doc", "-d", help="Only this publication (default: every cached EASA one)"
+    ),
+    version: str | None = typer.Option(None, "--version", "-V", help="Cached version pin"),
+    rule: str | None = typer.Option(
+        None, "--rule", "-r", help="Standards cited by this rule and its AMC/GM (needs --doc)"
+    ),
+    edition: str | None = typer.Option(None, "--edition", help="Only this edition, e.g. 12d"),
+    limit: int = typer.Option(200, "--limit", "-n", help="Page size (citations)"),
+    offset: int = typer.Option(0, "--offset", help="Page start"),
+    json_out: bool = typer.Option(False, "--json", help="Machine-readable JSON"),
+    fetch_if_missing: bool = typer.Option(
+        False, "--fetch", help="Fetch the --doc publication if it is not cached"
+    ),
+):
+    """Where EASA text cites an industry standard (ASTM), with the edition it names.
+
+    Only what the EASA text prints: the standard, its edition and, where the
+    text gives it, its title. Never the content or sections of a standard.
+    """
+    from .api import find_standards as api_find_standards
+
+    try:
+        payload = api_find_standards(
+            standard,
+            regulation=regulation,
+            version=version,
+            rule=rule,
+            edition=edition,
+            limit=limit,
+            offset=offset,
+            auto_fetch=fetch_if_missing,
+        )
+    except ToolError as exc:
+        _fail(exc, json_out)
+    status = Status(payload["status"])
+    if json_out:
+        _emit(payload, status)
+        return
+    _print_standards(payload)
+    code = exit_code(status)
+    if code:
+        raise typer.Exit(code)
+
+
+def _print_standards(payload: dict[str, Any]) -> None:
+    from rich.markup import escape
+
+    query = payload.get("query") or {}
+    for warning in payload.get("warnings", []):
+        console.print(f"[dim]warning: {escape(warning)}[/dim]")
+
+    if not query.get("standard") and not query.get("rule"):
+        table = Table(show_header=True, header_style="bold")
+        for column in ("Standard", "Cited as", "Topics", "Title (as printed)"):
+            table.add_column(column)
+        for entry in payload["summary"]:
+            table.add_row(
+                entry["standard"],
+                escape(", ".join(entry["cited_as"])),
+                str(entry["topics"]),
+                escape("; ".join(entry["titles"])),
+            )
+        console.print(table)
+    else:
+        if query.get("rule"):
+            topics = ", ".join(t["designation"] or t["id"] for t in payload.get("topics", []))
+            console.print(f"[bold]{escape(query['rule'])}[/bold] and related: {escape(topics)}")
+        table = Table(show_header=True, header_style="bold")
+        for column in ("Publication", "Topic", "Cited as", "Edition", "Title (as printed)"):
+            table.add_column(column)
+        for group in payload["results"]:
+            src = group["source"]
+            name = f"{src.get('designation') or src['regulation_id']} {_version_label(src)}"
+            for item in group["citations"]:
+                topic = item["topic"]["designation"] or item["topic"]["id"]
+                if item["relation"] == "amc_to_standard":
+                    topic += " (AMC to the standard)"
+                table.add_row(
+                    escape(name),
+                    escape(topic),
+                    escape(item["cited_text"]),
+                    escape(item["edition"] or "-"),
+                    escape(item["title"] or ""),
+                )
+        console.print(table)
+
+    if payload["status"] != Status.OK.value:
+        console.print("[yellow]No citation found.[/yellow] This does not prove absence.")
+    for item in payload.get("not_searched", []):
+        console.print(
+            f"[dim]not searched: {escape(item['regulation_id'])} ({escape(item['status'])})[/dim]"
+        )
+    page = payload.get("page") or {}
+    if page.get("next_offset") is not None:
+        console.print(f"[dim]More: --offset {page['next_offset']}[/dim]")
+    console.print(f"[dim]{escape(payload['scope'])}[/dim]")
+
+
+def _register_standards() -> None:
+    from .standards import standards_enabled
+
+    if standards_enabled():
+        app.command("standards")(standards_command)
+
+
+_register_standards()
+
+
 @app.command("mcp")
 def mcp_command():
     """Run the MCP server over stdio (same as ``easa-erules-mcp``).
