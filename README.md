@@ -53,7 +53,7 @@ uv pip install -e ".[dev]"
 Pinned git tag (if PyPI is unavailable):
 
 ```bash
-pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.6.1"
+pip install "git+https://github.com/mrSpringpeace/easa-erules.git@v0.7.0"
 ```
 
 Optional MCP server (for agent hosts that speak MCP rather than shell):

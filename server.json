@@ -3,7 +3,7 @@
   "name": "io.github.mrSpringpeace/easa-erules",
   "title": "EASA Easy Access Rules",
   "description": "Search and quote EASA Easy Access Rules (CS, AMC, GM) verbatim, with amendment and provenance.",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "websiteUrl": "https://github.com/mrSpringpeace/easa-erules",
   "repository": {
     "url": "https://github.com/mrSpringpeace/easa-erules",
@@ -14,10 +14,10 @@
     {
       "registryType": "pypi",
       "identifier": "easa-erules",
-      "version": "0.6.1",
+      "version": "0.7.0",
       "runtimeHint": "uvx",
       "runtimeArguments": [
-        {"type": "named", "name": "--from", "value": "easa-erules[mcp]==0.6.1"}
+        {"type": "named", "name": "--from", "value": "easa-erules[mcp]==0.7.0"}
       ],
       "packageArguments": [
         {"type": "positional", "value": "mcp"}

@@ -180,6 +180,45 @@ def test_fetch_downloads_and_caches(tmp_path: Path):
         assert result3.from_cache is False
 
 
+def test_unpinned_fetch_of_cached_version_restores_latest(tmp_path: Path):
+    """A version cached only pinned must become the default on a plain fetch."""
+    zip_bytes = _zip_with_xml("<?xml version='1.0'?><root>v</root>")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "landing" in url or "easy-access-rules" in url or url.endswith("/cs-vla"):
+            return httpx.Response(200, text=SAMPLE_LANDING_HTML)
+        if "/downloads/" in url:
+            return httpx.Response(
+                200, content=zip_bytes, headers={"content-type": "application/zip"}
+            )
+        return httpx.Response(404, text=f"not found: {url}")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
+    with EasaDownloader(cache_root=tmp_path, client=client) as dl:
+        first = dl.fetch("cs-vla")
+        root = tmp_path / "cs-vla"
+        pointer = root / "latest"
+
+        # Pinned-only state: the version directory exists, no root copy/pointer.
+        for name in ("source.xml", "meta.yaml", "latest"):
+            (root / name).unlink()
+        assert dl.local_source_path("cs-vla") is None
+
+        second = dl.fetch("cs-vla")
+        assert second.from_cache is True
+        assert pointer.read_text(encoding="utf-8").strip() == first.version_slug
+        assert dl.local_source_path("cs-vla") == root / "source.xml"
+        assert (root / "source.xml").read_bytes() == first.source_path.read_bytes()
+
+        # A stale root copy of an older version is replaced as well.
+        pointer.write_text("amendment-0\n", encoding="utf-8")
+        (root / "source.xml").write_text("<?xml version='1.0'?><old/>", encoding="utf-8")
+        dl.fetch("cs-vla")
+        assert pointer.read_text(encoding="utf-8").strip() == first.version_slug
+        assert (root / "source.xml").read_bytes() == first.source_path.read_bytes()
+
+
 def test_resolve_local_source_path_and_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     # Existing file path
     f = tmp_path / "local.xml"

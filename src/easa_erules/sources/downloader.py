@@ -126,6 +126,11 @@ class EasaDownloader:
                     f"Cached source SHA-256 mismatch for {resolved.document_id}/{pub.version_slug}: "
                     f"expected {expected}, got {actual}"
                 )
+            # The version may have been cached pinned (``--version``), which
+            # does not touch the latest pointer; an unpinned fetch must still
+            # make it the default, or reads without a version stay not_cached.
+            if version is None:
+                self._mark_latest(resolved.document_id, pub.version_slug, source_path, meta_path)
             return FetchResult(
                 document_id=resolved.document_id,
                 version_label=pub.version_label,
@@ -210,15 +215,7 @@ class EasaDownloader:
 
         # Update latest pointer when fetching unpinned latest
         if version is None:
-            latest_pointer_path(resolved.document_id, self.cache_root).write_text(
-                pub.version_slug + "\n",
-                encoding="utf-8",
-            )
-            # Convenience copy/symlink at document root
-            latest_xml = document_cache_dir(resolved.document_id, self.cache_root) / "source.xml"
-            latest_meta = document_cache_dir(resolved.document_id, self.cache_root) / "meta.yaml"
-            latest_xml.write_bytes(xml_bytes)
-            latest_meta.write_text(meta_path.read_text(encoding="utf-8"), encoding="utf-8")
+            self._mark_latest(resolved.document_id, pub.version_slug, source_path, meta_path)
 
         return FetchResult(
             document_id=resolved.document_id,
@@ -233,6 +230,42 @@ class EasaDownloader:
             retrieved_at=retrieved_at,
             from_cache=False,
         )
+
+    def _mark_latest(
+        self,
+        document_id: str,
+        version_slug: str,
+        source_path: Path,
+        meta_path: Path,
+    ) -> None:
+        """Point ``latest`` at *version_slug* and refresh the root copies.
+
+        Skips the copy when the pointer and root files already match, so a
+        repeated fetch does not rewrite large files or drop cached ASTs.
+        """
+        pointer = latest_pointer_path(document_id, self.cache_root)
+        root = document_cache_dir(document_id, self.cache_root)
+        latest_xml = root / "source.xml"
+        latest_meta = root / "meta.yaml"
+        meta_text = meta_path.read_text(encoding="utf-8")
+        current = pointer.read_text(encoding="utf-8").strip() if pointer.exists() else ""
+        if (
+            current == version_slug
+            and latest_xml.is_file()
+            and latest_meta.is_file()
+            and latest_meta.read_text(encoding="utf-8") == meta_text
+        ):
+            return
+
+        pointer.write_text(version_slug + "\n", encoding="utf-8")
+        latest_xml.write_bytes(source_path.read_bytes())
+        latest_meta.write_text(meta_text, encoding="utf-8")
+        try:
+            from ..memory import clear_memory_cache
+
+            clear_memory_cache(latest_xml)
+        except ImportError:  # pragma: no cover - only during unusual partial installs
+            pass
 
     def local_source_path(
         self,

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-09
+
 ### Added
 - `diff`: what changed between two cached versions of a publication
   (CLI `easa-erules diff <id> --from <slug> --to <slug>`, `api.diff_regulation`,
@@ -14,6 +16,10 @@ All notable changes to this project will be documented in this file.
   similarity. `source` carries `from` and `to` provenance.
 
 ### Fixed
+- `fetch <id>` without `--version`, when the latest version was already in the
+  cache from a pinned fetch (`--version`), reported success but left no
+  "latest" copy, so every read without `--version` returned `not_cached`.
+  It now makes that version the default, as a fresh download does.
 - FAA: fetching an older eCFR date (`fetch far-23 --version 2024-01-02`) moved
   the cache's "latest" copy back to that date. Like the EASA branch, only an
   unpinned fetch updates it now.
