@@ -28,6 +28,15 @@ def _reject_if_not_convertible(source: str) -> None:
         entry = get_source(source)
     except KeyError:
         return
+    from .noa import NOA_TYPE
+
+    if entry.get("type") == NOA_TYPE:
+        raise ToolError(
+            Status.ERROR,
+            f"{entry['id']} is a list of FAA-accepted standards, not regulation text. "
+            f"Read it with: easa-erules standards --doc {entry['id']}",
+            source=source,
+        )
     if entry.get("xml_available") is False:
         raise ToolError(
             Status.ERROR,
@@ -159,6 +168,47 @@ def _resolve_faa_path(
         return FaaEcfrAdapter().fetch(key, version=version)
     except httpx.HTTPError as exc:
         raise ToolError(Status.FETCH_FAILED, f"eCFR download failed: {exc}", source=source) from exc
+    except ValueError as exc:
+        raise ToolError(Status.ERROR, str(exc), source=source) from exc
+
+
+def resolve_noa_path(
+    source: str,
+    *,
+    version: str | None = None,
+    auto_fetch: bool = False,
+    force: bool = False,
+) -> Path:
+    """Cache lookup / Federal Register download for an accepted-standards source."""
+    import httpx
+
+    from .noa import fetch_noa
+    from .sources.cache import document_cache_dir, version_cache_dir
+    from .sources.registry import get_source
+
+    entry = get_source(source)
+    key = entry["id"]
+    cached = (
+        version_cache_dir(key, version) / "source.xml"
+        if version
+        else document_cache_dir(key) / "source.xml"
+    )
+    if cached.is_file() and not force:
+        _verify_resolved_integrity(cached)
+        return cached
+    if not auto_fetch:
+        raise ToolError(
+            Status.NOT_CACHED,
+            f"Source '{key}' is registered but not available in the local cache. "
+            f"Run: easa-erules fetch {key}" + (f" --version {version}" if version else ""),
+            source=source,
+        )
+    try:
+        return fetch_noa(entry, version=version)
+    except httpx.HTTPError as exc:
+        raise ToolError(
+            Status.FETCH_FAILED, f"Federal Register download failed: {exc}", source=source
+        ) from exc
     except ValueError as exc:
         raise ToolError(Status.ERROR, str(exc), source=source) from exc
 
@@ -874,6 +924,18 @@ def fetch_regulation(
             f"Unknown document: {doc_id}. Run 'easa-erules list' to see the catalog.",
             source=doc_id,
         ) from exc
+
+    from .noa import NOA_TYPE
+
+    if entry.get("type") == NOA_TYPE:
+        path = resolve_noa_path(doc_id, version=version, auto_fetch=True, force=force)
+        prov = provenance_for(doc_id, path, None)
+        return envelope(
+            Status.OK,
+            source=prov.to_dict(),
+            warnings=prov.warnings,
+            fetch={"document_id": entry["id"], "source_path": str(path), "from_cache": False},
+        )
 
     _reject_if_not_convertible(doc_id)
 

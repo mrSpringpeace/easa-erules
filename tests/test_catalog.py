@@ -68,6 +68,8 @@ def test_every_catalog_entry_is_well_formed():
         assert entry["preferred_format"] in {"xml", "pdf"}, entry["id"]
         if entry["authority"] == "EASA":
             assert entry["landing_page"].startswith("https://"), entry["id"]
+        elif entry.get("type") == "accepted-standards":
+            assert entry["federal_register"]["documents"], entry["id"]
         else:
             assert entry["ecfr"]["part"], entry["id"]
 

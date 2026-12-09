@@ -393,6 +393,9 @@ def find_standards(
     query = {"standard": number, "edition": edition, "regulation": regulation,
              "version": version, "rule": rule}
 
+    if regulation and _is_noa(regulation):
+        return _noa_standards(regulation, number, edition, rule, version, auto_fetch, query)
+
     if rule:
         return _rule_standards(regulation or "", rule, number, edition, version,
                                auto_fetch, limit, offset, query)
@@ -542,4 +545,130 @@ def _rule_standards(
         topics=topics,
         summary=_summarise([(source, citations)]),
         results=[{"source": source, "citations": page}] if page else [],
+    )
+
+
+# --------------------------------------------------------------------------
+# FAA: standards accepted by a Notification of Availability
+# --------------------------------------------------------------------------
+
+#: What an FAA result covers.
+NOA_SCOPE_NOTE = (
+    "Standards the FAA lists as accepted in this Federal Register document, "
+    "per aircraft category and per 14 CFR section, with the FAA's notes, as "
+    "printed. Not the content of any standard. A note can add a standard to a "
+    "section or take one out: read the notes of every entry."
+)
+
+
+def _is_noa(regulation: str) -> bool:
+    from .noa import NOA_TYPE
+    from .sources.registry import get_source
+
+    try:
+        return get_source(regulation).get("type") == NOA_TYPE
+    except KeyError:
+        return False
+
+
+def _section_key(text: str) -> str:
+    """"§ 22.110" / "22.110" / "§§ 21.190(c)" → "22.110" / "21.190(c)"."""
+    return re.sub(r"[§\s]", "", text or "").lower()
+
+
+def _noa_standards(
+    regulation: str,
+    number: str | None,
+    edition: str | None,
+    rule: str | None,
+    version: str | None,
+    auto_fetch: bool,
+    query: dict[str, Any],
+) -> dict[str, Any]:
+    from . import api
+    from .contract import Status, ToolError, envelope
+    from .noa import federal_register_meta, parse_noa
+
+    path = api.resolve_noa_path(regulation, version=version, auto_fetch=auto_fetch)
+    prov = api.provenance_for(regulation, path, None)
+    try:
+        document = parse_noa(path)
+    except Exception as exc:
+        raise ToolError(Status.PARSE_ERROR, f"Parse error: {exc}", source=str(path)) from exc
+
+    def wanted(standard: Any) -> bool:
+        if number and standard.number != number:
+            return False
+        if edition and standard.edition.lower() != edition.lower():
+            return False
+        return True
+
+    section = _section_key(rule) if rule else ""
+    categories: list[dict[str, Any]] = []
+    used_notes: set[str] = set()
+    total = 0
+    for tables in document.categories:
+        sections_of: dict[str, list[str]] = {}
+        for entry in tables.regulations:
+            for standard in entry.standards:
+                sections_of.setdefault(standard.designation, []).append(entry.section)
+        standards = []
+        regulations = []
+        if section:
+            for entry in tables.regulations:
+                if not _section_key(entry.section).startswith(section):
+                    continue
+                kept = [s for s in entry.standards if wanted(s)]
+                if not kept and (number or not entry.text):
+                    continue
+                item = entry.to_dict()
+                item["standards"] = [s.to_dict() for s in kept]
+                regulations.append(item)
+                total += len(kept) or 1
+                for s in kept:
+                    used_notes.update(s.notes)
+        else:
+            for standard in tables.standards:
+                if not wanted(standard):
+                    continue
+                item = standard.to_dict()
+                item["sections"] = sections_of.get(standard.designation, [])
+                # A section-specific note sits on the side-by-side entry.
+                item["section_notes"] = [
+                    {"section": entry.section, "notes": s.notes}
+                    for entry in tables.regulations
+                    for s in entry.standards
+                    if s.designation == standard.designation and s.notes
+                ]
+                standards.append(item)
+                total += 1
+                used_notes.update(standard.notes)
+                for extra in item["section_notes"]:
+                    used_notes.update(extra["notes"])
+        if standards or regulations:
+            categories.append(
+                {
+                    "category": tables.category,
+                    "integration_standard": tables.integration_standard,
+                    "tables": [tables.list_table, tables.side_by_side_table],
+                    "standards": standards,
+                    "regulations": regulations,
+                }
+            )
+
+    warnings = list(prov.warnings)
+    if document.unread:
+        warnings.append("noa_rows_not_read")
+    return envelope(
+        Status.OK if total else Status.NO_MATCH,
+        source=prov.to_dict(),
+        warnings=warnings,
+        query=query,
+        scope=NOA_SCOPE_NOTE,
+        federal_register=federal_register_meta(path),
+        total=total,
+        categories=categories,
+        notes={key: text for key, text in document.notes.items() if key in used_notes},
+        all_notes=document.notes,
+        unread=document.unread,
     )

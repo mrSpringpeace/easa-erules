@@ -179,7 +179,16 @@ def info(doc_id: str):
     console.print(f"  ID: {source['id']}")
     console.print(f"  Type: {source['type']}")
     console.print(f"  Authority: {source['authority']}")
-    console.print(f"  Landing page: {source['landing_page']}")
+    # FAA entries have no landing page: eCFR parts and Federal Register
+    # documents are addressed by their own identifiers.
+    if source.get("landing_page"):
+        console.print(f"  Landing page: {source['landing_page']}")
+    if source.get("ecfr"):
+        ecfr = source["ecfr"]
+        console.print(f"  eCFR: title {ecfr['title']}, part {ecfr['part']}")
+    if source.get("federal_register"):
+        documents = ", ".join(source["federal_register"].get("documents") or [])
+        console.print(f"  Federal Register documents: {documents}")
     console.print(f"  Preferred format: {source['preferred_format']}")
     if source.get("aliases"):
         console.print(f"  Aliases: {', '.join(source['aliases'])}")
@@ -918,6 +927,10 @@ def _print_standards(payload: dict[str, Any]) -> None:
     for warning in payload.get("warnings", []):
         console.print(f"[dim]warning: {escape(warning)}[/dim]")
 
+    if "categories" in payload:
+        _print_accepted_standards(payload)
+        return
+
     if not query.get("standard") and not query.get("rule"):
         table = Table(show_header=True, header_style="bold")
         for column in ("Standard", "Cited as", "Topics", "Title (as printed)"):
@@ -962,6 +975,58 @@ def _print_standards(payload: dict[str, Any]) -> None:
     page = payload.get("page") or {}
     if page.get("next_offset") is not None:
         console.print(f"[dim]More: --offset {page['next_offset']}[/dim]")
+    console.print(f"[dim]{escape(payload['scope'])}[/dim]")
+
+
+def _print_accepted_standards(payload: dict[str, Any]) -> None:
+    """FAA Notification of Availability: accepted standards per category."""
+    from rich.markup import escape
+
+    fr = payload.get("federal_register") or {}
+    console.print(
+        f"[bold]{escape(fr.get('citation', ''))}[/bold] (FR Doc. {escape(fr.get('document_number', ''))}, "
+        f"{escape(', '.join(fr.get('docket_ids', [])))}), effective {escape(fr.get('effective_on', ''))}"
+    )
+    table = Table(show_header=True, header_style="bold")
+    by_section = any(c["regulations"] for c in payload["categories"])
+    for column in (
+        ("Category", "14 CFR", "Standard", "Title (as printed)", "Notes")
+        if by_section
+        else ("Category", "Standard", "Title (as printed)", "14 CFR", "Notes")
+    ):
+        table.add_column(column)
+    for category in payload["categories"]:
+        name = f"{category['category']} ({category['integration_standard']})"
+        if by_section:
+            for entry in category["regulations"]:
+                rows = entry["standards"] or [None]
+                for standard in rows:
+                    table.add_row(
+                        escape(name),
+                        escape(f"{entry['section']} {entry['caption']}"),
+                        escape(standard["designation"]) if standard else "",
+                        escape(standard["title"] if standard else (entry["text"] or "")),
+                        escape(", ".join(standard["notes"])) if standard else "",
+                    )
+        else:
+            for standard in category["standards"]:
+                notes = list(standard["notes"]) + [
+                    f"{n} ({extra['section']})"
+                    for extra in standard["section_notes"]
+                    for n in extra["notes"]
+                ]
+                table.add_row(
+                    escape(name),
+                    escape(standard["designation"]),
+                    escape(standard["title"]),
+                    escape(", ".join(standard["sections"])),
+                    escape(", ".join(notes)),
+                )
+    console.print(table)
+    for key, text in payload.get("notes", {}).items():
+        console.print(f"[dim]note {escape(key)}: {escape(text)}[/dim]")
+    if payload["status"] != Status.OK.value:
+        console.print("[yellow]Nothing matched.[/yellow] This does not prove absence.")
     console.print(f"[dim]{escape(payload['scope'])}[/dim]")
 
 

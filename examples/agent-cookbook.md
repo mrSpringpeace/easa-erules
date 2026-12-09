@@ -86,6 +86,18 @@ the group's `source`. Say nothing about what the standard contains; for the
 EASA wording around the citation, `extract` the topic. Read `not_searched`
 before saying a standard is cited nowhere else.
 
+What the FAA accepts for light-sport category aircraft (MOSAIC) is a separate
+source, the FAA's Federal Register notice:
+
+```bash
+easa-erules fetch faa-lsa-standards
+easa-erules standards F2746 --doc faa-lsa-standards --json      # categories, editions, sections
+easa-erules standards --doc faa-lsa-standards --rule "§ 22.110" --json
+```
+
+Quote the FAA `notes` attached to an entry: one can add a standard to a
+section or remove one for a single aircraft category.
+
 ## 5. Bulk convert for offline reading
 
 ```bash

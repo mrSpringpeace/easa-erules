@@ -260,6 +260,64 @@ def check_faa(entry: dict[str, Any], client: httpx.Client, *, deep: bool) -> dic
     return {**result, "status": "ok", "detail": f"eCFR {issue_date} — {parsed['topics']} topics"}
 
 
+#: Federal Register search for FAA notices of accepted light-sport standards.
+FR_SEARCH = (
+    "https://www.federalregister.gov/api/v1/documents.json"
+    "?conditions[agencies][]=federal-aviation-administration"
+    "&conditions[term]=%22consensus+standards%22+%22light-sport%22"
+    "&order=newest&per_page=20"
+    "&fields[]=document_number&fields[]=title&fields[]=publication_date"
+)
+
+
+def check_noa(entry: dict[str, Any], client: httpx.Client, *, deep: bool) -> dict[str, Any]:
+    """The listed NOA is still served; no newer one the catalog does not list."""
+    from easa_erules.noa import FR_API, parse_noa_bytes
+
+    result: dict[str, Any] = {"id": entry["id"], "authority": entry.get("authority", "")}
+    listed = list((entry.get("federal_register") or {}).get("documents") or [])
+    if not listed:
+        return {**result, "status": "drift", "detail": "no Federal Register documents listed"}
+    newest = listed[-1]
+    result["landing_page"] = FR_API.format(number=newest)
+    try:
+        info = client.get(FR_API.format(number=newest))
+        if info.status_code >= 400:
+            return {**result, "status": "drift", "detail": f"HTTP {info.status_code}"}
+        data = info.json()
+        search = client.get(FR_SEARCH)
+        found = search.json().get("results") or [] if search.status_code < 400 else []
+    except httpx.HTTPError as exc:
+        return {**result, "status": "unreachable", "detail": str(exc)[:200]}
+
+    result["version_label"] = f"{data.get('citation', '')} (FR Doc. {newest})"
+    published = data.get("publication_date") or ""
+    newer = [
+        doc["document_number"]
+        for doc in found
+        if doc.get("document_number") not in listed
+        and (doc.get("publication_date") or "") > published
+        and "consensus standards" in (doc.get("title") or "").lower()
+    ]
+    if newer:
+        return {**result, "status": "drift",
+                "detail": f"newer FAA consensus-standards notices not in the catalog: {', '.join(newer)}"}
+    if not deep:
+        return {**result, "status": "ok", "detail": result["version_label"]}
+
+    try:
+        xml = client.get(data["full_text_xml_url"])
+        xml.raise_for_status()
+        parsed = parse_noa_bytes(xml.content)
+    except Exception as exc:
+        return {**result, "status": "broken", "detail": f"{type(exc).__name__}: {str(exc)[:160]}"}
+    if not parsed.categories or parsed.unread:
+        return {**result, "status": "broken",
+                "detail": f"{len(parsed.categories)} categories, unread: {parsed.unread[:3]}"}
+    return {**result, "status": "ok",
+            "detail": f"{result['version_label']} — {len(parsed.categories)} categories"}
+
+
 def run(*, deep: bool = False, only: set[str] | None = None) -> dict[str, Any]:
     entries = [e for e in list_sources() if not only or e["id"] in only]
     results: list[dict[str, Any]] = []
@@ -274,7 +332,9 @@ def run(*, deep: bool = False, only: set[str] | None = None) -> dict[str, Any]:
         history, history_summary = fetch_history(client)
         for entry in entries:
             authority = str(entry.get("authority", "")).upper()
-            if authority == "FAA":
+            if entry.get("type") == "accepted-standards":
+                results.append(check_noa(entry, client, deep=deep))
+            elif authority == "FAA":
                 results.append(check_faa(entry, client, deep=deep))
             else:
                 results.append(check_easa(entry, resolver, deep=deep, history=history))

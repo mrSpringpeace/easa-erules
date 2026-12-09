@@ -91,7 +91,10 @@ class FaaEcfrAdapter(RegulationAdapter):
     def list_sources(self) -> list[dict[str, Any]]:
         from ..sources.registry import list_sources as _list
 
-        return [s for s in _list() if str(s.get("authority", "")).upper() == "FAA"]
+        # eCFR parts only: the FAA catalog also lists accepted-standards notices.
+        return [
+            s for s in _list() if str(s.get("authority", "")).upper() == "FAA" and s.get("ecfr")
+        ]
 
     def _entry(self, source_id: str) -> dict[str, Any]:
         from ..sources.registry import get_source

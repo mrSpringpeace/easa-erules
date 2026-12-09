@@ -30,7 +30,11 @@ conversion of the official XML publications.
 
 Scope: EASA only. This is NOT a source for the FAA certification basis
 (14 CFR Part 23, Part 22 / MOSAIC, FAA ACs). CS material may be offered as
-comparative context, but say so explicitly.
+comparative context, but say so explicitly. One narrow exception:
+`find_standards` with regulation `faa-lsa-standards` reads the FAA's Federal
+Register notice of the ASTM standards it accepts for light-sport category
+aircraft (MOSAIC): standard, edition, title, the 14 CFR section each is listed
+against, and the FAA's notes, as printed. Not the text of 14 CFR part 22.
 
 Every result carries `schema_version`, `status` and `warnings`; results that
 read a document also carry `source`, and failures carry `error`.
@@ -277,6 +281,10 @@ def _build_server() -> Any:
             EASA publication. `regulation` limits it to one; without `standard`
             it lists every standard that publication cites. `regulation` +
             `rule` gives the standards of that rule and its related AMC/GM.
+            `regulation="faa-lsa-standards"` reads instead the FAA-accepted
+            standards (Federal Register NOA) per aircraft category; `rule` is
+            then a 14 CFR section ("§ 22.110"). Read its `notes`: an FAA note
+            can add a standard to a section or take one out.
             Results carry the standard, the edition and the title only as the
             EASA text prints them (`edition`/`title` null when it does not).
             Say nothing about the content, sections or requirements of a

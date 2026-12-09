@@ -87,3 +87,21 @@ sources:
       title: 14
       part: "91"
     preferred_format: xml
+
+  # Not regulation text: the FAA's Notification of Availability (Federal
+  # Register) of the ASTM standards it accepts as a means of compliance for
+  # light-sport category aircraft (MOSAIC, 14 CFR part 22), per aircraft
+  # category and per 14 CFR section. Read by `easa-erules standards`, not by
+  # extract/query/convert. Versions are Federal Register document numbers;
+  # the newest is the last one listed.
+  faa-lsa-standards:
+    title: "FAA-accepted consensus standards for light-sport category aircraft (Federal Register NOA)"
+    authority: "FAA"
+    type: "accepted-standards"
+    aliases:
+      - lsa-standards
+      - mosaic-standards
+    federal_register:
+      documents:
+        - "2026-14298"
+    preferred_format: xml

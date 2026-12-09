@@ -15,10 +15,21 @@ All notable changes to this project will be documented in this file.
   marked `amc_to_standard`. `EASA_ERULES_DISABLE_STANDARDS=1` removes the
   command and the tool. The search index stores the citations (schema 3, so
   indexes are rebuilt once).
+- `faa-lsa-standards` (FAA catalog): the FAA's Notification of Availability in
+  the Federal Register (2026-14298, 91 FR 43524) of the ASTM standards it
+  accepts for light-sport category aircraft (MOSAIC, 14 CFR part 22).
+  `fetch` downloads it through the Federal Register API; `standards --doc
+  faa-lsa-standards` lists per aircraft category the integration standard,
+  each accepted standard with edition, reapproval year, title, the 14 CFR
+  sections it is listed against and the FAA's notes, or with `--rule
+  "§ 22.110"` one section. Other commands refuse it. Catalog health checks
+  it and reports a newer FAA notice the catalog does not list.
 - Reference detection: "ASTM F44 F3264" (committee, then the standard, as the
   CS-23 AMC tables print it) is a citation of F3264.
 
 ### Fixed
+- `info` failed for every FAA entry (no landing page); it now shows the eCFR
+  part or the Federal Register documents.
 - Commands reading the cache created an HTTPS client each time, which loads
   the certificate store (about 0.3 s); it is now created only for downloads.
 

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic Federal Register NOA in the GPO XML layout of the real ones
+     (2026-14298). Standards, titles and notes are invented. -->
+<RULE>
+    <PREAMB>
+        <AGENCY TYPE="N">DEPARTMENT OF TRANSPORTATION</AGENCY>
+        <SUBAGY>Federal Aviation Administration</SUBAGY>
+        <CFR>14 CFR Parts 21 and 22</CFR>
+        <DEPDOC>[Docket No. FAA-2099-0001]</DEPDOC>
+        <SUBJECT>Accepted Consensus Standards for Example Aircraft</SUBJECT>
+        <SUM>
+            <HD SOURCE="HED">SUMMARY:</HD>
+            <P>The FAA accepts F9000-26a,<SU>1</SU> an example integration standard.</P>
+        </SUM>
+    </PREAMB>
+    <SUPLINF>
+        <GPOTABLE COLS="2" OPTS="L2,nj,i1" CDEF="s35,r100">
+            <TTITLE>Table 1—Part 22 Subpart B Accepted MOC for Light-Sport Category Airplanes Based on ASTM Consensus Standards F9000-26 <E T="01">a</E></TTITLE>
+            <BOXHD>
+                <CHED H="1">ASTM number as identified in F9000-26a</CHED>
+                <CHED H="1">ASTM document title</CHED>
+            </BOXHD>
+            <ROW>
+                <ENT I="01">F9001-12 (2022)</ENT>
+                <ENT>Standard Specification for Example Parachutes.</ENT>
+            </ROW>
+            <ROW>
+                <ENT I="01">F9002-26 <SU>5</SU></ENT>
+                <ENT>Standard Practice for Example Audits.</ENT>
+            </ROW>
+            <ROW>
+                <ENT I="01">F9003-26b</ENT>
+                <ENT>Standard Specification for Example Structures.</ENT>
+            </ROW>
+            <TNOTE><SU>5</SU> Example note: F9002-26 is optional.</TNOTE>
+        </GPOTABLE>
+        <GPOTABLE COLS="2" OPTS="L2,nj,i1" CDEF="s35,r100">
+            <TTITLE>Table 2—Light-Sport Category Airplane Side-By-Side View of §§ 21.190 and Part 22 Subpart B and ASTM F9000-26a Section(s)</TTITLE>
+            <BOXHD>
+                <CHED H="1">Title 14 regulation(s)</CHED>
+                <CHED H="1">ASTM F9000-26a reference standards(s)</CHED>
+            </BOXHD>
+            <ROW EXPSTB="01">
+                <ENT I="21">§ 21.190</ENT>
+            </ROW>
+            <ROW EXPSTB="00">
+                <ENT I="01">§ 21.190(c) Application for an example certificate</ENT>
+                <ENT>F9001-12 (2022) Standard Specification for Example Parachutes. F9002-26 Standard Practice for Example Audits.</ENT>
+            </ROW>
+            <ROW>
+                <ENT I="22"/>
+                <ENT>F9003-26b Standard Specification for Example Structures.</ENT>
+            </ROW>
+            <ROW EXPSTB="01">
+                <ENT I="21">Part 22 Subpart B</ENT>
+            </ROW>
+            <ROW EXPSTB="00">
+                <ENT I="01">§ 22.110 Structural integrity</ENT>
+                <ENT>F9003-26b Standard Specification for Example Structures. <SU>14</SU></ENT>
+            </ROW>
+            <ROW>
+                <ENT I="01">§ 22.115 Powered-Lift: minimum safe speed</ENT>
+                <ENT>N/A.</ENT>
+            </ROW>
+            <ROW>
+                <ENT I="01">§ 22.180 Example special requirements</ENT>
+                <ENT>No consensus standard has been accepted for this requirement.</ENT>
+            </ROW>
+        </GPOTABLE>
+        <FTNT>
+            <P><SU>1</SU> Example footnote on the integration standard.</P>
+        </FTNT>
+        <FTNT>
+            <P><SU>14</SU> Example: F9003-26b is part of the MOC for § 22.110.</P>
+            <P><SU>15</SU> Example second footnote in the same block.</P>
+        </FTNT>
+    </SUPLINF>
+    <FRDOC>[FR Doc. 2099-00001 Filed 7-1-99; 8:45 am]</FRDOC>
+</RULE>

@@ -156,8 +156,20 @@ FAA versions are eCFR issue dates (`--version 2026-08-05`), not amendment
 numbers. With no `--version` the adapter asks eCFR for its latest issue date;
 today's date is not a safe default because eCFR lags the calendar.
 
+**FAA accepted standards** — `faa-lsa-standards` (aliases `lsa-standards`,
+`mosaic-standards`) in the same file is not regulation text: it is the FAA's
+Notification of Availability in the Federal Register of the ASTM standards it
+accepts as a means of compliance for light-sport category aircraft (MOSAIC,
+14 CFR part 22). Versions are Federal Register document numbers
+(`--version 2026-14298`); without `--version` the newest one listed in the
+catalog is fetched. It is downloaded through the Federal Register API (the
+document's GPO XML) and read only by `standards`; `extract`, `query`,
+`convert` and the other commands refuse it with a pointer to `standards`.
+
 `.github/workflows/catalog-health.yml` probes every entry weekly and reports
-drift as an artifact without failing the build.
+drift as an artifact without failing the build. For `faa-lsa-standards` it
+also searches the Federal Register for a newer FAA consensus-standards notice
+the catalog does not list yet, and reports one as drift.
 
 ---
 
@@ -281,6 +293,21 @@ per standard the forms it is cited as, its editions, printed titles and
 publications. Citations are stored in the search index of each version, so the
 first run over a publication builds it.
 
+**FAA-accepted standards.** `--doc faa-lsa-standards` reads the FAA notice
+instead (see 3.4). The result has `categories` (Airplanes, Glider,
+Powered-Lift, Gyroplane), each with its `integration_standard` and either
+`standards` (each with `designation`, `edition`, `reapproved` — the year in
+parentheses, as in `F3331-18 (2023)` — `title`, the 14 CFR `sections` it is
+listed against, and `notes`) or, with `--rule "§ 22.110"`, `regulations`: the
+section, its caption, its standards and, where the FAA prints no standard, its
+`text` ("N/A.", or that no standard has been accepted). `--rule` matches a
+section and everything under it (`21.190` finds `§ 21.190(c)` and `(d)`).
+`notes` holds the text of every FAA note the result refers to, `all_notes`
+every note of the document. **Read the notes**: some add a standard to a
+section or take one out for one category. `federal_register` gives the
+citation, document number, docket and effective date. Nothing about the
+content of any standard is read, and this is not the text of 14 CFR part 22.
+
 Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
 `find_standards`.
 
@@ -319,7 +346,7 @@ agent pipeline goes quietly wrong.
 | `query <id\|path> "terms"` | Filtered/paginated FTS5 search or filter-only browse |
 | `refs <id\|path> <RULE>` | Outgoing / incoming cross-reference graph; with a standard (`"ASTM F2245"`) every topic citing it |
 | `diff <id> --from SLUG [--to SLUG]` | Topics added, removed and changed between two cached versions; `--rule` for one topic's text changes |
-| `standards [STANDARD] [--doc ID] [--rule RULE]` | Where EASA text cites an industry standard (ASTM), with the edition it names; across every cached EASA publication, one publication, or one rule and its AMC/GM |
+| `standards [STANDARD] [--doc ID] [--rule RULE]` | Where EASA text cites an industry standard (ASTM), with the edition it names; across every cached EASA publication, one publication, or one rule and its AMC/GM. `--doc faa-lsa-standards`: the standards the FAA accepts for light-sport category aircraft, per category and 14 CFR section |
 | `validate DIR` | Check a conversion output directory |
 
 MCP server (optional extra): `easa-erules-mcp` exposes the catalog, local and
@@ -348,6 +375,9 @@ easa-erules refs cs-lsa "ASTM F2245" --json      # topics citing any edition
 easa-erules standards F2746                       # every cached EASA publication
 easa-erules standards --doc cs-23                 # every standard CS-23 cites
 easa-erules standards --doc cs-23 --rule "CS 23.2140" --json
+easa-erules fetch faa-lsa-standards               # FAA notice, Federal Register
+easa-erules standards F2746 --doc faa-lsa-standards
+easa-erules standards --doc faa-lsa-standards --rule "§ 22.110"
 easa-erules validate ./out
 ```
 
@@ -454,6 +484,8 @@ See [`LEGAL-REVIEW.md`](LEGAL-REVIEW.md) and `tests/real_samples/README.md`.
 | `tests/test_contract.py` | schema_version, provenance, status/exit codes |
 | `tests/test_refdetect.py` | Cross-references detected in plain text |
 | `tests/test_faa_adapter.py` | eCFR → shared AST |
+| `tests/test_standards.py` | Standards cited in EASA text: collection, index, query |
+| `tests/test_noa.py` | FAA notice of accepted standards: tables, notes, download |
 | `tests/test_mcp_server.py` | MCP tools match the library results |
 | `tests/test_designation.py` | Designation extractor |
 | `tests/test_export_metadata.py` | Export customXml + real designations |
