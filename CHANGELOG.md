@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
 ### Added
 - `standards`: where EASA text cites an industry standard (ASTM), with the
   edition it names (CLI `easa-erules standards`, `api.find_standards`, MCP
