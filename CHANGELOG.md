@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Repeated AMC/GM reported as conflicting ERulesIds.** Footnote markers
+  (`[^n]`, added in 0.6.0) count through the whole document, so each printing
+  of a repeated item cites its footnote under another number, and validation
+  took that for differing content. Part-21 showed 4 conflicts, Air-Ops 1, and
+  the weekly catalog health went red (2026-12-14). Validation now compares
+  text without footnote numbers, as `diff` already did; Part-21 is back to
+  0 conflicts and 25 repeated items, Air-Ops to 0 and 16.
+
 ## [0.8.0] - 2026-12-09
 
 ### Added

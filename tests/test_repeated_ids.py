@@ -67,6 +67,22 @@ def test_same_id_different_content_is_an_error():
     assert any(e["type"] == "conflicting_erules_id" for e in report.errors)
 
 
+def test_repeats_differing_only_in_footnote_numbers_are_identical():
+    """Footnote markers count through the whole document, so each printing of
+    a repeated item cites its footnote under another number. Part-21
+    (AMC 21.B.100(a) and 21.A.15(b)(6): [^17] and [^42]) and Air-Ops went red
+    on that once markers were added (2026-12-14)."""
+    doc = _doc(
+        _amc("ERULES-5", "Published by EASA[^17]. See Regulation[^18]."),
+        _amc("ERULES-5", "Published by EASA[^42]. See Regulation[^43]."),
+    )
+    report = validate_document(doc)
+
+    assert report.ok
+    assert report.duplicate_erules_ids == []
+    assert report.repeated_erules_ids == {"ERULES-5": 2}
+
+
 def test_unique_ids_produce_neither():
     doc = _doc(_amc("ERULES-3", "One."), _amc("ERULES-4", "Two."))
     report = validate_document(doc)

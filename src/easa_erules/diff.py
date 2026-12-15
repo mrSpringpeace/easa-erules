@@ -36,6 +36,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from .parser.footnotes import without_footnote_numbers
+
 #: Most word-level changes reported for one replaced block range.
 MAX_WORD_CHANGES = 50
 
@@ -53,7 +55,6 @@ _STAMP = re.compile(
 _TITLE_NUMBER = re.compile(
     r"^((?:(?:AMC|GM)\d*(?:bis)?\s+(?:to\s+)?)*\d+[A-Z]?(?:\.[A-Z0-9]+)+(?:\([a-z0-9]+\))*)(?=\s|$)"
 )
-_FOOTNOTE_MARKER = re.compile(r"\[\^\d+\]")
 
 
 @dataclass(slots=True)
@@ -214,7 +215,7 @@ def _comparable(text: str) -> str:
     CS-29.865 as changed for exactly that (2026-12-08). The footnote wording
     is compared as a block of its own.
     """
-    return _FOOTNOTE_MARKER.sub("[^]", text)
+    return without_footnote_numbers(text)
 
 
 def _block_key(block: dict[str, Any]) -> tuple[Any, ...]:

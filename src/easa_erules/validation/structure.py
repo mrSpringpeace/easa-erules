@@ -18,6 +18,7 @@ from ..model import (
     TableNode,
     TextNode,
 )
+from ..parser.footnotes import without_footnote_numbers
 from .report import ValidationReport
 
 
@@ -36,7 +37,11 @@ def _topic_identity(node: Any) -> tuple[str, str, str]:
 
 
 def _topic_text(node: Any) -> str:
-    """Flatten a topic's own paragraphs, without descending into nested topics."""
+    """Flatten a topic's own paragraphs, without descending into nested topics.
+
+    Footnote numbers are dropped: each printing of a repeated item cites its
+    footnotes under other numbers, which is not a difference in content.
+    """
     parts: list[str] = []
     nested = (
         RegulationRequirement,
@@ -47,7 +52,7 @@ def _topic_text(node: Any) -> str:
 
     def walk(n: Any) -> None:
         if isinstance(n, ParagraphNode):
-            text = n.get_text().strip()
+            text = without_footnote_numbers(n.get_text()).strip()
             if text:
                 parts.append(text)
         for child in getattr(n, "children", []) or []:

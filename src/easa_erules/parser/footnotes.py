@@ -20,6 +20,19 @@ from ..input.relationships import RelTypes
 
 _SKIP_TYPES = {"separator", "continuationSeparator", "continuationNotice"}
 
+FOOTNOTE_MARKER = re.compile(r"\[\^\d+\]")
+
+
+def without_footnote_numbers(text: str) -> str:
+    """Text with every marker "[^n]" reduced to "[^]".
+
+    Markers count footnotes through the whole document, so the number says
+    where a footnote falls, not what the text says: an item printed twice
+    cites its footnote under two numbers, and one footnote added early
+    renumbers every later one. Compare text through this.
+    """
+    return FOOTNOTE_MARKER.sub("[^]", text)
+
 
 def load_footnotes(package: Any, doc_part: Any) -> dict[str, str]:
     """Footnote id → plain text, for every real footnote in the package."""
