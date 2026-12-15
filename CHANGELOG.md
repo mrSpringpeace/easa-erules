@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-15
+
 ### Fixed
 - **Repeated AMC/GM reported as conflicting ERulesIds.** Footnote markers
   (`[^n]`, added in 0.6.0) count through the whole document, so each printing
