@@ -95,11 +95,37 @@ def resolve_source_path(
             ) from exc
         raise ToolError(Status.NOT_CACHED, str(exc), source=source) from exc
     except FormatUnavailableError as exc:
-        raise ToolError(Status.FORMAT_UNAVAILABLE, str(exc), source=source) from exc
+        raise _format_unavailable(exc, source) from exc
     except LookupError as exc:
         raise ToolError(Status.SOURCE_DRIFT, str(exc), source=source) from exc
     except httpx.HTTPError as exc:
         raise ToolError(Status.FETCH_FAILED, f"Download failed: {exc}", source=source) from exc
+
+
+def _publication_link(pub: Any, generations: int = 1) -> dict[str, Any]:
+    """An EASA publication this server cannot convert: where to get it, nothing more."""
+    return {
+        "version_label": pub.version_label,
+        "version_slug": pub.version_slug,
+        "format": pub.format,
+        "convertible": False,
+        "download_url": pub.download_url,
+        "filename": pub.filename,
+        "publisher_md5": pub.md5,
+        "generated_at": pub.generated_at,
+        "notes": pub.notes,
+        "generations": generations,
+    }
+
+
+def _format_unavailable(exc: Any, source: str) -> ToolError:
+    """``format_unavailable`` with links to what EASA does publish for the version."""
+    return ToolError(
+        Status.FORMAT_UNAVAILABLE,
+        str(exc),
+        source=source,
+        alternatives=[_publication_link(pub) for pub in exc.alternatives],
+    )
 
 
 def _verify_resolved_integrity(path: Path) -> None:
@@ -380,7 +406,7 @@ def list_remote_versions(doc_id: str) -> dict[str, Any]:
     import httpx
 
     from .sources.registry import get_source
-    from .sources.resolver import EasaSourceResolver, _publication_sort_key
+    from .sources.resolver import EasaSourceResolver, _publication_sort_key, newest_per_version
 
     try:
         entry = get_source(doc_id)
@@ -395,6 +421,7 @@ def list_remote_versions(doc_id: str) -> dict[str, Any]:
             convertible=False,
             landing_page=entry.get("landing_page"),
             versions=[],
+            other_format_versions=[],
         )
     if str(entry.get("authority", "")).upper() != "EASA":
         raise ToolError(
@@ -453,6 +480,18 @@ def list_remote_versions(doc_id: str) -> dict[str, Any]:
             "is_latest": pub.version_slug == latest_slug,
             "checked_at": checked_at,
         }
+    # Versions with no XML at all (CS-23 Initial issue to Amendment 5 / Issue 2
+    # are PDF only): listed apart, with the official link, so they are neither
+    # hidden nor offered as something this server can read.
+    no_xml = [pub for pub in resolved.publications if pub.version_slug not in rows]
+    generations: dict[tuple[str, str], int] = {}
+    for pub in no_xml:
+        key = (pub.version_slug, pub.format)
+        generations[key] = generations.get(key, 0) + 1
+    other_format_versions = [
+        _publication_link(pub, generations[(pub.version_slug, pub.format)])
+        for pub in newest_per_version(no_xml)
+    ]
     return envelope(
         Status.OK,
         warnings=list(resolved.warnings),
@@ -462,6 +501,7 @@ def list_remote_versions(doc_id: str) -> dict[str, Any]:
         inventory=inventory,
         checked_at=checked_at,
         versions=list(rows.values()),
+        other_format_versions=other_format_versions,
     )
 
 
@@ -962,7 +1002,7 @@ def fetch_regulation(
         if isinstance(exc, (CachedIntegrityError, PublisherChecksumError)):
             raise ToolError(Status.INTEGRITY_ERROR, str(exc), source=doc_id) from exc
         if isinstance(exc, FormatUnavailableError):
-            raise ToolError(Status.FORMAT_UNAVAILABLE, str(exc), source=doc_id) from exc
+            raise _format_unavailable(exc, doc_id) from exc
         if isinstance(exc, LookupError):
             raise ToolError(Status.SOURCE_DRIFT, str(exc), source=doc_id) from exc
         raise ToolError(Status.FETCH_FAILED, f"Fetch failed: {exc}", source=doc_id) from exc

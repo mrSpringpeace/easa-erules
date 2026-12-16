@@ -168,6 +168,10 @@ def test_pdf_only_version_is_format_unavailable_not_drift():
     assert "Amendment 6 / Issue 5" in offered
     assert "Amendment 4" not in offered
     assert "Initial issue" not in offered
+    (pdf,) = excinfo.value.alternatives
+    assert (pdf.version_slug, pdf.format) == ("amendment-4", "pdf")
+    assert pdf.download_url.endswith("EAR-for-Normal-Category-Aeroplanes-CS-23.pdf")
+    assert pdf.md5
 
 
 def test_unknown_version_lists_only_xml_versions():
@@ -189,24 +193,69 @@ def test_api_maps_pdf_only_version_to_format_unavailable(monkeypatch: pytest.Mon
             pass
 
         def fetch(self, *args: object, **kwargs: object):
-            raise FormatUnavailableError("Amendment 4 is published only as PDF")
+            raise _pdf_only_error()
 
     monkeypatch.setattr("easa_erules.sources.EasaDownloader", PdfOnly)
     with pytest.raises(ToolError) as excinfo:
         api.fetch_regulation("cs-23", version="amendment-4")
     assert excinfo.value.status is Status.FORMAT_UNAVAILABLE
+    _assert_pdf_link(excinfo.value.to_dict()["error"]["alternatives"])
 
 
 def test_api_read_path_maps_pdf_only_version_to_format_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ):
     def pdf_only(*args: object, **kwargs: object):
-        raise FormatUnavailableError("Amendment 4 is published only as PDF")
+        raise _pdf_only_error()
 
     monkeypatch.setattr("easa_erules.sources.resolve_local_source", pdf_only)
     with pytest.raises(ToolError) as excinfo:
         api.resolve_source_path("cs-23", version="amendment-4", auto_fetch=True)
     assert excinfo.value.status is Status.FORMAT_UNAVAILABLE
+    _assert_pdf_link(excinfo.value.to_dict()["error"]["alternatives"])
+
+
+def test_cli_points_to_the_pdf(monkeypatch: pytest.MonkeyPatch):
+    from typer.testing import CliRunner
+
+    from easa_erules.cli import app
+
+    class PdfOnly:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def fetch(self, *args: object, **kwargs: object):
+            raise _pdf_only_error()
+
+    monkeypatch.setattr("easa_erules.sources.EasaDownloader", PdfOnly)
+    monkeypatch.setattr(
+        "easa_erules.sources.resolver.EasaSourceResolver", _FakeResolver(_history_pubs(["5E178D"]))
+    )
+    runner = CliRunner()
+    failed = runner.invoke(app, ["fetch", "cs-23", "--version", "amendment-4"])
+    assert failed.exit_code == 9, failed.output
+    assert "EASA PDF (Amendment 4):" in failed.output
+    listed = runner.invoke(app, ["versions", "cs-23", "--remote"])
+    assert listed.exit_code == 0, listed.output
+    assert "convertible" in listed.output  # "pdf (not convertible)", wrapped at 80 cols
+    assert "Amendment 4" in listed.output
+
+
+def _pdf_only_error() -> FormatUnavailableError:
+    (pdf,) = [p for p in _history_pubs(["5E178D"]) if p.version_slug == "amendment-4"]
+    return FormatUnavailableError("Amendment 4 is published only as PDF", alternatives=[pdf])
+
+
+def _assert_pdf_link(alternatives: list[dict]) -> None:
+    (link,) = alternatives
+    assert link["version_label"] == "Amendment 4"
+    assert link["format"] == "pdf"
+    assert link["download_url"].endswith(".pdf")
+    assert link["publisher_md5"]
+    assert link["convertible"] is False
 
 
 @pytest.mark.parametrize(
@@ -363,6 +412,19 @@ def test_remote_versions_from_history(monkeypatch: pytest.MonkeyPatch):
     assert rows[0]["is_latest"] is True
     assert rows[0]["publisher_md5"] and rows[0]["generated_at"] == "2026-05-13T19:03:46Z"
     assert all(row["generations"] == 1 for row in rows)
+    # Amendments with no XML at all: listed apart, never among "versions".
+    others = payload["other_format_versions"]
+    assert [row["version_slug"] for row in others] == [
+        "amendment-5-issue-2",
+        "amendment-5",
+        "amendment-4",
+        "amendment-3",
+        "amendment-2",
+        "amendment-1",
+        "initial-issue",
+    ]
+    assert all(row["format"] == "pdf" and row["convertible"] is False for row in others)
+    assert all(row["download_url"].endswith(".pdf") and row["publisher_md5"] for row in others)
 
 
 def test_remote_versions_count_regenerations(monkeypatch: pytest.MonkeyPatch):

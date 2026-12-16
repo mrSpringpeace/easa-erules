@@ -126,7 +126,7 @@ without guessing:
 
 ```json
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "status": "ok",
   "source": {"regulation_id": "cs-vla", "amendment": "Amendment 1", "sha256": "…"},
   "warnings": [],

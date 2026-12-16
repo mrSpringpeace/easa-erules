@@ -57,7 +57,9 @@ tool returned.
 
 `format_unavailable` means EASA publishes that amendment, but not as XML
 (often PDF only), so this server cannot read it; offer the XML amendments the
-error lists.
+error lists, and the official link in `error.alternatives` for the user to read
+themselves. A link is not text: do not describe what that file says.
+`list_remote_versions` lists such amendments under `other_format_versions`.
 
 If the text could not be obtained (`not_cached`, `fetch_failed` or any other
 failure status), say so and name the status. Do not fill in requirement text,

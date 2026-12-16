@@ -131,6 +131,10 @@ def _fail(exc: ToolError, json_out: bool) -> NoReturn:
         _print_json(exc.to_dict())
     else:
         console.print(f"[red]{exc.message}[/red]")
+        for link in exc.details.get("alternatives") or []:
+            console.print(
+                f"EASA {link['format'].upper()} ({link['version_label']}): {link['download_url']}"
+            )
         from .contract import STATUS_HINTS
 
         hint = STATUS_HINTS.get(exc.status)
@@ -281,6 +285,13 @@ def versions(
             str(state),
             "yes" if latest else "",
             item.get("download_url") or item.get("source_path", ""),
+        )
+    for item in payload.get("other_format_versions", []):
+        table.add_row(
+            item["version_label"],
+            f"{item['format']} (not convertible)",
+            "",
+            item["download_url"],
         )
     console.print(table)
 

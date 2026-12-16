@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Link to the EASA PDF for an amendment published without XML.**
+  `format_unavailable` now carries `error.alternatives`: what EASA publishes
+  for that amendment (CS-23 Amendment 4: the PDF), with download URL, file
+  name, the publisher's MD5 and generation date, and `convertible: false`.
+  `versions --remote` / `list_remote_versions` list such amendments under the
+  new `other_format_versions`, apart from `versions`; they were hidden before.
+  The CLI prints the link. The server does not download or read the file.
+
+### Changed
+- Contract schema 1.3: `error.alternatives` and `other_format_versions`.
+
 ## [0.9.0] - 2026-12-16
 
 ### Fixed

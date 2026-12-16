@@ -44,7 +44,13 @@ class FormatUnavailableError(LookupError):
 
     CS-23 Amendment 4 is in publication-history.xml as PDF only. That is not
     drift: the catalog and EASA agree, the version just cannot be converted.
+    ``alternatives`` holds what EASA does publish for that version, newest
+    generation per format, so a caller can point to the official file.
     """
+
+    def __init__(self, message: str, *, alternatives: list[Publication] | None = None):
+        super().__init__(message)
+        self.alternatives = list(alternatives or [])
 
 
 INVENTORY_PUBLICATION_HISTORY = "publication_history"
@@ -247,7 +253,8 @@ class EasaSourceResolver:
                     raise FormatUnavailableError(
                         f"Version '{version}' ({labels}) is published by EASA only as "
                         f"{formats}; this server converts {preferred.upper()} only. "
-                        f"{preferred.upper()} versions available: {readable}"
+                        f"{preferred.upper()} versions available: {readable}",
+                        alternatives=newest_per_version(elsewhere),
                     )
                 raise LookupError(
                     f"No publication matching version '{version}'. Available: {readable}"
@@ -263,6 +270,16 @@ class EasaSourceResolver:
 
         # Latest: prefer XML, then highest sort key (amendment number)
         return max(candidates, key=_publication_sort_key)
+
+
+def newest_per_version(publications: list[Publication]) -> list[Publication]:
+    """Newest generation of each (version, format), newest version first."""
+    newest: dict[tuple[str, str], Publication] = {}
+    for pub in publications:
+        key = (pub.version_slug, pub.format)
+        if key not in newest or _publication_sort_key(pub) > _publication_sort_key(newest[key]):
+            newest[key] = pub
+    return sorted(newest.values(), key=_publication_sort_key, reverse=True)
 
 
 def _matching_versions(publications: list[Publication], needle: str) -> list[Publication]:

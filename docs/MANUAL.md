@@ -179,7 +179,7 @@ Every machine-readable output carries the same envelope:
 
 ```json
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "status": "ok",
   "source": {
     "regulation_id": "cs-vla",
@@ -349,6 +349,15 @@ Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
 `no_match` and `not_cached` are deliberately distinct. An agent that reads an
 empty result as "this requirement does not exist" is the most common way an
 agent pipeline goes quietly wrong.
+
+`format_unavailable` carries `error.alternatives`: what EASA does publish for
+that amendment, newest generation per format, each with `version_label`,
+`format`, `download_url`, `filename`, `publisher_md5`, `generated_at` and
+`convertible: false`. It is a pointer to the official file, nothing more: the
+server neither downloads nor reads it. `versions <id> --remote` and
+`list_remote_versions` list the same kind of amendment under
+`other_format_versions` (with `generations`), apart from `versions`, which
+holds only what can be fetched and converted.
 
 ---
 
