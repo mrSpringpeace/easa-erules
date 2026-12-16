@@ -30,7 +30,22 @@ from .history import (
 )
 from .registry import get_source
 
-__all__ = ["DEFAULT_USER_AGENT", "EasaSourceResolver", "Publication", "ResolveResult"]
+__all__ = [
+    "DEFAULT_USER_AGENT",
+    "EasaSourceResolver",
+    "FormatUnavailableError",
+    "Publication",
+    "ResolveResult",
+]
+
+
+class FormatUnavailableError(LookupError):
+    """The pinned version exists, but EASA published it only in other formats.
+
+    CS-23 Amendment 4 is in publication-history.xml as PDF only. That is not
+    drift: the catalog and EASA agree, the version just cannot be converted.
+    """
+
 
 INVENTORY_PUBLICATION_HISTORY = "publication_history"
 INVENTORY_LANDING_PAGE = "landing_page"
@@ -218,28 +233,24 @@ class EasaSourceResolver:
 
         if version:
             needle = _slugify_version(version)
-            # Narrowest match first. A substring test alone picks "amendment-10"
-            # for "amendment-1" once the history lists both.
-            exact = [
-                p
-                for p in candidates
-                if needle in (p.version_slug, _slugify_version(p.version_label))
-            ]
-            prefix = [p for p in candidates if p.version_slug.startswith(needle + "-")]
-            # Anywhere in slug, label or title, but only on whole "-" tokens.
-            bounded = re.compile(rf"(?:^|-){re.escape(needle)}(?:-|$)")
-            loose = [
-                p
-                for p in candidates
-                if bounded.search(p.version_slug)
-                or bounded.search(_slugify_version(p.version_label))
-                or bounded.search(_slugify_version(p.title))
-            ]
-            matched = exact or prefix or loose
+            matched = _matching_versions(candidates, needle)
             if not matched:
+                # A version found only in another format (CS-23 Amendment 4 is
+                # PDF only) is not drift: say so, and offer what can be read.
+                readable = ", ".join(sorted({p.version_label for p in candidates}))
+                elsewhere = _matching_versions(
+                    [p for p in publications if p.format != preferred], needle
+                )
+                if elsewhere:
+                    labels = ", ".join(sorted({p.version_label for p in elsewhere}))
+                    formats = ", ".join(sorted({p.format.upper() for p in elsewhere}))
+                    raise FormatUnavailableError(
+                        f"Version '{version}' ({labels}) is published by EASA only as "
+                        f"{formats}; this server converts {preferred.upper()} only. "
+                        f"{preferred.upper()} versions available: {readable}"
+                    )
                 raise LookupError(
-                    f"No publication matching version '{version}'. "
-                    f"Available: {', '.join(sorted({p.version_label for p in publications}))}"
+                    f"No publication matching version '{version}'. Available: {readable}"
                 )
             slugs = sorted({p.version_slug for p in matched})
             if len(slugs) > 1:
@@ -252,6 +263,26 @@ class EasaSourceResolver:
 
         # Latest: prefer XML, then highest sort key (amendment number)
         return max(candidates, key=_publication_sort_key)
+
+
+def _matching_versions(publications: list[Publication], needle: str) -> list[Publication]:
+    """Publications whose version matches the slugified pin *needle*, narrowest first."""
+    # A substring test alone picks "amendment-10" for "amendment-1" once the
+    # history lists both.
+    exact = [
+        p for p in publications if needle in (p.version_slug, _slugify_version(p.version_label))
+    ]
+    prefix = [p for p in publications if p.version_slug.startswith(needle + "-")]
+    # Anywhere in slug, label or title, but only on whole "-" tokens.
+    bounded = re.compile(rf"(?:^|-){re.escape(needle)}(?:-|$)")
+    loose = [
+        p
+        for p in publications
+        if bounded.search(p.version_slug)
+        or bounded.search(_slugify_version(p.version_label))
+        or bounded.search(_slugify_version(p.title))
+    ]
+    return exact or prefix or loose
 
 
 def parse_landing_page_publications(html_text: str, base_url: str) -> list[Publication]:

@@ -52,6 +52,8 @@ Every JSON result carries `schema_version`, `status`, `source` and `warnings`.
 | `fetch_failed` | 5 | Download failed |
 | `source_drift` | 6 | EASA landing page no longer matches the catalog entry |
 | `parse_error` | 7 | Source could not be parsed |
+| `integrity_error` | 8 | Cached source differs from the recorded SHA-256 |
+| `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (often PDF only); offer the XML amendments the error lists |
 | `error` | 1 | Everything else (unknown id, bad path) |
 
 **`no_match` is not evidence that a requirement does not exist.** It means this

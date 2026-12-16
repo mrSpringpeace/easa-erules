@@ -55,6 +55,10 @@ code (CS-23, CS-25, 14 CFR) in `extract_rule` or `rule_references`, and citing
 paragraphs of any regulation, including one you were not asked about, that no
 tool returned.
 
+`format_unavailable` means EASA publishes that amendment, but not as XML
+(often PDF only), so this server cannot read it; offer the XML amendments the
+error lists.
+
 If the text could not be obtained (`not_cached`, `fetch_failed` or any other
 failure status), say so and name the status. Do not fill in requirement text,
 numbers or paragraph lists from memory, not even as an "unverified" summary.

@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **An amendment published only as PDF reported as `source_drift`.** EASA's
+  publication history lists CS-23 Amendment 4 (and Initial issue to
+  Amendment 5 / Issue 2) as PDF only. Pinning one of them failed with
+  `source_drift` and the hint that the catalog needs updating, and the error
+  listed the PDF amendments as "Available". The catalog was right; the
+  amendment just has no XML. It now fails with the new status
+  `format_unavailable` (exit 9), names the format EASA does publish, and lists
+  only the XML amendments. A version that does not exist at all lists only
+  XML amendments too.
+
+### Changed
+- Contract schema 1.2: new status `format_unavailable`.
+
 ## [0.8.1] - 2026-12-15
 
 ### Fixed

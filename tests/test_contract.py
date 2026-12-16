@@ -11,7 +11,14 @@ import pytest
 import yaml
 
 from easa_erules import api
-from easa_erules.contract import EXIT_CODES, SCHEMA_VERSION, Status, ToolError, envelope
+from easa_erules.contract import (
+    EXIT_CODES,
+    SCHEMA_VERSION,
+    STATUS_HINTS,
+    Status,
+    ToolError,
+    envelope,
+)
 from easa_erules.sources.provenance import UNKNOWN, build_provenance
 
 FIXTURE = Path("tests/fixtures/cs-vla-sample.xml")
@@ -139,7 +146,15 @@ def test_exit_code_table_is_complete():
     assert EXIT_CODES[Status.FETCH_FAILED] == 5
     assert EXIT_CODES[Status.SOURCE_DRIFT] == 6
     assert EXIT_CODES[Status.PARSE_ERROR] == 7
+    assert EXIT_CODES[Status.INTEGRITY_ERROR] == 8
+    assert EXIT_CODES[Status.FORMAT_UNAVAILABLE] == 9
     assert EXIT_CODES[Status.ERROR] == 1
+
+
+def test_every_failure_status_has_a_hint():
+    for status in Status:
+        if status not in (Status.OK, Status.ERROR):
+            assert status in STATUS_HINTS, status
 
 
 def test_no_match_is_distinguishable_from_ok():

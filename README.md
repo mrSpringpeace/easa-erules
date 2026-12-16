@@ -126,7 +126,7 @@ without guessing:
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "status": "ok",
   "source": {"regulation_id": "cs-vla", "amendment": "Amendment 1", "sha256": "…"},
   "warnings": [],
@@ -160,6 +160,7 @@ characters of `content`; a longer item comes in pages of whole blocks, with
 | `source_drift` | 6 | Landing page no longer matches the catalog entry |
 | `parse_error` | 7 | Source could not be parsed |
 | `integrity_error` | 8 | Cached bytes do not match the stored SHA-256 |
+| `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (e.g. CS-23 Amdt 4, PDF only) |
 | `error` | 1 | Unknown id, bad path, everything else |
 
 `no_match` is **not** evidence that a requirement does not exist. Amendment and

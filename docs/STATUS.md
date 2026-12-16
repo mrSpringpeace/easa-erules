@@ -33,8 +33,8 @@ for how to use the tool see the [README](../README.md) and the
 
 | Area | Status | Notes |
 |------|--------|--------|
-| Output contract (`schema_version`, `status`, `source`) | **Done** | schema 1.1; see MANUAL §3.5 |
-| Exit codes per status | **Done** | Adds `integrity_error` 8 for proven local byte/hash mismatch |
+| Output contract (`schema_version`, `status`, `source`) | **Done** | schema 1.2; see MANUAL §3.5 |
+| Exit codes per status | **Done** | Adds `integrity_error` 8 for proven local byte/hash mismatch and `format_unavailable` 9 for an amendment EASA publishes without XML |
 | Provenance in every output | **Done** | Amendment/issue fail-fast to `unknown` + warning, never silent `null` |
 | Cross-references detected in plain text | **Done** | Official EAR marks few refs up as elements |
 | MCP server | **Done** | `easa-erules-mcp`, optional `[mcp]` extra |

@@ -36,7 +36,8 @@ Use the local `easa-erules` CLI as the only source of regulatory text.
 
 Every JSON result carries `schema_version`, `status`, `source` and `warnings`.
 Exit codes: `ok`/`no_match` 0, `not_cached` 3, `index_missing` 4, `fetch_failed` 5,
-`source_drift` 6, `parse_error` 7, `error` 1.
+`source_drift` 6, `parse_error` 7, `integrity_error` 8,
+`format_unavailable` 9 (amendment not published as XML), `error` 1.
 
 **`no_match` is not evidence that a requirement does not exist** — it means this
 document, at this amendment, with these terms, returned nothing. Confirm the

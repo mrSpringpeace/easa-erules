@@ -29,6 +29,7 @@ from easa_erules.sources.history import (
 )
 from easa_erules.sources.resolver import (
     EasaSourceResolver,
+    FormatUnavailableError,
     Publication,
     ResolveResult,
     history_version_label,
@@ -147,10 +148,65 @@ def test_pin_matching_two_versions_is_ambiguous_not_guessed():
 
 
 def test_amendment_1_does_not_match_amendment_10():
-    """CS-29 has XML for Amendments 10-12 only; "Amendment 1" is not one of them."""
+    """CS-29 has XML for Amendments 10-12 only; "Amendment 1" is a PDF, not one of them."""
     server = _Server(httpx.Response(200, content=FIXTURE.read_bytes()))
-    with _resolver(server) as resolver, pytest.raises(LookupError, match="No publication matching"):
+    with _resolver(server) as resolver, pytest.raises(FormatUnavailableError) as excinfo:
         resolver.resolve("cs-29", version="Amendment 1")
+    assert "'Amendment 1' (Amendment 1) is published by EASA only as PDF" in str(excinfo.value)
+
+
+def test_pdf_only_version_is_format_unavailable_not_drift():
+    """CS-23 Amendment 4 is in the history as PDF only; the catalog is not stale."""
+    server = _Server(httpx.Response(200, content=FIXTURE.read_bytes()))
+    with _resolver(server) as resolver, pytest.raises(FormatUnavailableError) as excinfo:
+        resolver.resolve("cs-23", version="amendment-4")
+    message = str(excinfo.value)
+    assert "Amendment 4" in message
+    assert "only as PDF" in message
+    # The versions offered instead are the ones this server can read.
+    offered = message.split("XML versions available:")[1]
+    assert "Amendment 6 / Issue 5" in offered
+    assert "Amendment 4" not in offered
+    assert "Initial issue" not in offered
+
+
+def test_unknown_version_lists_only_xml_versions():
+    server = _Server(httpx.Response(200, content=FIXTURE.read_bytes()))
+    with _resolver(server) as resolver, pytest.raises(LookupError) as excinfo:
+        resolver.resolve("cs-23", version="amendment-99")
+    assert not isinstance(excinfo.value, FormatUnavailableError)
+    available = str(excinfo.value).split("Available:")[1]
+    assert "Amendment 6 / Issue 5" in available
+    assert "Amendment 4" not in available
+
+
+def test_api_maps_pdf_only_version_to_format_unavailable(monkeypatch: pytest.MonkeyPatch):
+    class PdfOnly:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def fetch(self, *args: object, **kwargs: object):
+            raise FormatUnavailableError("Amendment 4 is published only as PDF")
+
+    monkeypatch.setattr("easa_erules.sources.EasaDownloader", PdfOnly)
+    with pytest.raises(ToolError) as excinfo:
+        api.fetch_regulation("cs-23", version="amendment-4")
+    assert excinfo.value.status is Status.FORMAT_UNAVAILABLE
+
+
+def test_api_read_path_maps_pdf_only_version_to_format_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    def pdf_only(*args: object, **kwargs: object):
+        raise FormatUnavailableError("Amendment 4 is published only as PDF")
+
+    monkeypatch.setattr("easa_erules.sources.resolve_local_source", pdf_only)
+    with pytest.raises(ToolError) as excinfo:
+        api.resolve_source_path("cs-23", version="amendment-4", auto_fetch=True)
+    assert excinfo.value.status is Status.FORMAT_UNAVAILABLE
 
 
 @pytest.mark.parametrize(

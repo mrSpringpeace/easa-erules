@@ -179,7 +179,7 @@ Every machine-readable output carries the same envelope:
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "status": "ok",
   "source": {
     "regulation_id": "cs-vla",
@@ -205,7 +205,7 @@ Versioned independently of the package. Policy:
 | Change | Effect |
 |--------|--------|
 | Breaking change to an existing field | major bump |
-| New optional field | minor bump |
+| New optional field or new `status` value | minor bump |
 | Wording or docs only | no bump |
 
 ### `source` and the fail-fast rule
@@ -343,6 +343,7 @@ Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
 | `source_drift` | 6 | Landing page no longer matches the catalog entry |
 | `parse_error` | 7 | Source could not be parsed |
 | `integrity_error` | 8 | Cached source differs from the recorded SHA-256 |
+| `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (e.g. CS-23 Amdt 4, PDF only); the error lists the XML amendments |
 | `error` | 1 | Everything else (unknown id, bad path) |
 
 `no_match` and `not_cached` are deliberately distinct. An agent that reads an

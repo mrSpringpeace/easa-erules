@@ -166,7 +166,7 @@ esac
 
 Exit codes carry the same information for shell-driven agents: `ok`/`no_match` 0,
 `not_cached` 3, `index_missing` 4, `fetch_failed` 5, `source_drift` 6,
-`parse_error` 7, `error` 1.
+`parse_error` 7, `integrity_error` 8, `format_unavailable` 9, `error` 1.
 
 **`no_match` is not proof of absence.** It means this document, at this
 amendment, with these terms, returned nothing.

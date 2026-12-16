@@ -21,7 +21,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 
 
 class Status(str, Enum):
@@ -35,6 +35,7 @@ class Status(str, Enum):
     SOURCE_DRIFT = "source_drift"
     PARSE_ERROR = "parse_error"
     INTEGRITY_ERROR = "integrity_error"
+    FORMAT_UNAVAILABLE = "format_unavailable"
     ERROR = "error"
 
 
@@ -49,6 +50,7 @@ EXIT_CODES: dict[Status, int] = {
     Status.SOURCE_DRIFT: 6,
     Status.PARSE_ERROR: 7,
     Status.INTEGRITY_ERROR: 8,
+    Status.FORMAT_UNAVAILABLE: 9,
     Status.ERROR: 1,
 }
 
@@ -65,6 +67,10 @@ STATUS_HINTS: dict[Status, str] = {
     Status.PARSE_ERROR: "The source could not be parsed into a Regulation AST.",
     Status.INTEGRITY_ERROR: "The cached source bytes do not match the stored SHA-256. "
     "Do not use this copy until it has been fetched again or otherwise audited.",
+    Status.FORMAT_UNAVAILABLE: "EASA publishes this version, but not as XML (often "
+    "PDF only), so this server cannot read it. The catalog is not out of date. "
+    "Use one of the XML versions listed, or read the EASA PDF yourself; do not "
+    "fill in its text from memory.",
 }
 
 
