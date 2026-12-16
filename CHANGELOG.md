@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **An unknown or ambiguous version reported as `source_drift`.** Pinning a
+  version EASA does not have (`amendment-99`), or one that matches several
+  (`Amendment 6` for CS-23 Amendment 6 / Issue 4 and / Issue 5), failed with
+  `source_drift` and the hint that the catalog needs updating. It is the
+  caller's input, so it is now `error` (exit 1), like an unknown document id;
+  the message still lists the versions that can be pinned. `source_drift`
+  stays for what EASA really changed.
+
 ## [0.10.0] - 2026-12-16
 
 ### Added

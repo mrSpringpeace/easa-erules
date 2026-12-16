@@ -67,7 +67,7 @@ def resolve_source_path(
 
     from .sources import resolve_local_source
     from .sources.registry import resolve_source_id
-    from .sources.resolver import FormatUnavailableError
+    from .sources.resolver import FormatUnavailableError, VersionPinError
 
     known = True
     try:
@@ -96,6 +96,8 @@ def resolve_source_path(
         raise ToolError(Status.NOT_CACHED, str(exc), source=source) from exc
     except FormatUnavailableError as exc:
         raise _format_unavailable(exc, source) from exc
+    except VersionPinError as exc:
+        raise ToolError(Status.ERROR, str(exc), source=source) from exc
     except LookupError as exc:
         raise ToolError(Status.SOURCE_DRIFT, str(exc), source=source) from exc
     except httpx.HTTPError as exc:
@@ -997,12 +999,14 @@ def fetch_regulation(
             result = downloader.fetch(doc_id, version=version, force=force)
     except Exception as exc:
         from .sources.downloader import CachedIntegrityError, PublisherChecksumError
-        from .sources.resolver import FormatUnavailableError
+        from .sources.resolver import FormatUnavailableError, VersionPinError
 
         if isinstance(exc, (CachedIntegrityError, PublisherChecksumError)):
             raise ToolError(Status.INTEGRITY_ERROR, str(exc), source=doc_id) from exc
         if isinstance(exc, FormatUnavailableError):
             raise _format_unavailable(exc, doc_id) from exc
+        if isinstance(exc, VersionPinError):
+            raise ToolError(Status.ERROR, str(exc), source=doc_id) from exc
         if isinstance(exc, LookupError):
             raise ToolError(Status.SOURCE_DRIFT, str(exc), source=doc_id) from exc
         raise ToolError(Status.FETCH_FAILED, f"Fetch failed: {exc}", source=doc_id) from exc

@@ -54,7 +54,7 @@ Every JSON result carries `schema_version`, `status`, `source` and `warnings`.
 | `parse_error` | 7 | Source could not be parsed |
 | `integrity_error` | 8 | Cached source differs from the recorded SHA-256 |
 | `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (often PDF only); offer the XML amendments the error lists and the EASA link in `error.alternatives` |
-| `error` | 1 | Everything else (unknown id, bad path) |
+| `error` | 1 | Everything else (unknown id, unknown or ambiguous version, bad path) |
 
 **`no_match` is not evidence that a requirement does not exist.** It means this
 document, at this amendment, with these search terms, returned nothing. Before

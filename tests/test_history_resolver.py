@@ -32,6 +32,7 @@ from easa_erules.sources.resolver import (
     FormatUnavailableError,
     Publication,
     ResolveResult,
+    VersionPinError,
     history_version_label,
     publications_from_history,
 )
@@ -141,7 +142,7 @@ def test_version_pin(doc_id: str, version: str, slug: str):
 
 def test_pin_matching_two_versions_is_ambiguous_not_guessed():
     server = _Server(httpx.Response(200, content=FIXTURE.read_bytes()))
-    with _resolver(server) as resolver, pytest.raises(LookupError, match="ambiguous") as excinfo:
+    with _resolver(server) as resolver, pytest.raises(VersionPinError, match="ambiguous") as excinfo:
         resolver.resolve("cs-23", version="Amendment 6")
     assert "amendment-6-issue-4" in str(excinfo.value)
     assert "amendment-6-issue-5" in str(excinfo.value)
@@ -176,7 +177,7 @@ def test_pdf_only_version_is_format_unavailable_not_drift():
 
 def test_unknown_version_lists_only_xml_versions():
     server = _Server(httpx.Response(200, content=FIXTURE.read_bytes()))
-    with _resolver(server) as resolver, pytest.raises(LookupError) as excinfo:
+    with _resolver(server) as resolver, pytest.raises(VersionPinError) as excinfo:
         resolver.resolve("cs-23", version="amendment-99")
     assert not isinstance(excinfo.value, FormatUnavailableError)
     available = str(excinfo.value).split("Available:")[1]
@@ -200,6 +201,43 @@ def test_api_maps_pdf_only_version_to_format_unavailable(monkeypatch: pytest.Mon
         api.fetch_regulation("cs-23", version="amendment-4")
     assert excinfo.value.status is Status.FORMAT_UNAVAILABLE
     _assert_pdf_link(excinfo.value.to_dict()["error"]["alternatives"])
+
+
+@pytest.mark.parametrize(
+    ("raised", "status"),
+    [
+        # The caller pinned a version EASA does not have: their input, not drift.
+        (VersionPinError("No publication matching version 'amendment-99'"), Status.ERROR),
+        (VersionPinError("Version 'Amendment 6' is ambiguous"), Status.ERROR),
+        # Anything else the resolver cannot find is still drift.
+        (LookupError("No 'xml' publication on this landing page"), Status.SOURCE_DRIFT),
+    ],
+)
+def test_api_maps_version_pin_errors(
+    monkeypatch: pytest.MonkeyPatch, raised: LookupError, status: Status
+):
+    class Raising:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            pass
+
+        def fetch(self, *args: object, **kwargs: object):
+            raise raised
+
+    def resolve(*args: object, **kwargs: object):
+        raise raised
+
+    monkeypatch.setattr("easa_erules.sources.EasaDownloader", Raising)
+    monkeypatch.setattr("easa_erules.sources.resolve_local_source", resolve)
+    with pytest.raises(ToolError) as fetched:
+        api.fetch_regulation("cs-23", version="amendment-99")
+    with pytest.raises(ToolError) as read:
+        api.resolve_source_path("cs-23", version="amendment-99", auto_fetch=True)
+    assert fetched.value.status is status
+    assert read.value.status is status
+    assert str(raised) in fetched.value.message
 
 
 def test_api_read_path_maps_pdf_only_version_to_format_unavailable(

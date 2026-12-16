@@ -344,7 +344,7 @@ Set `EASA_ERULES_DISABLE_STANDARDS=1` to remove the command and the MCP tool
 | `parse_error` | 7 | Source could not be parsed |
 | `integrity_error` | 8 | Cached source differs from the recorded SHA-256 |
 | `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (e.g. CS-23 Amdt 4, PDF only); the error lists the XML amendments |
-| `error` | 1 | Everything else (unknown id, bad path) |
+| `error` | 1 | Everything else (unknown id, unknown or ambiguous version, bad path); a version error lists the versions that can be pinned |
 
 `no_match` and `not_cached` are deliberately distinct. An agent that reads an
 empty result as "this requirement does not exist" is the most common way an

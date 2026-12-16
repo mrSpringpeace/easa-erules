@@ -36,7 +36,16 @@ __all__ = [
     "FormatUnavailableError",
     "Publication",
     "ResolveResult",
+    "VersionPinError",
 ]
+
+
+class VersionPinError(LookupError):
+    """The pinned version matches no publication, or more than one.
+
+    That is the caller's input, not drift: the message lists the versions that
+    can be pinned instead.
+    """
 
 
 class FormatUnavailableError(LookupError):
@@ -256,12 +265,12 @@ class EasaSourceResolver:
                         f"{preferred.upper()} versions available: {readable}",
                         alternatives=newest_per_version(elsewhere),
                     )
-                raise LookupError(
+                raise VersionPinError(
                     f"No publication matching version '{version}'. Available: {readable}"
                 )
             slugs = sorted({p.version_slug for p in matched})
             if len(slugs) > 1:
-                raise LookupError(
+                raise VersionPinError(
                     f"Version '{version}' is ambiguous; it matches {', '.join(slugs)}. "
                     "Pass one of these exactly."
                 )

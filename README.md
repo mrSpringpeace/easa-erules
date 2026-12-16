@@ -161,7 +161,7 @@ characters of `content`; a longer item comes in pages of whole blocks, with
 | `parse_error` | 7 | Source could not be parsed |
 | `integrity_error` | 8 | Cached bytes do not match the stored SHA-256 |
 | `format_unavailable` | 9 | EASA publishes that amendment, but not as XML (e.g. CS-23 Amdt 4, PDF only) |
-| `error` | 1 | Unknown id, bad path, everything else |
+| `error` | 1 | Unknown id, unknown or ambiguous version, bad path, everything else |
 
 `no_match` is **not** evidence that a requirement does not exist. Amendment and
 issue are never silently `null`: when they cannot be established the field reads
