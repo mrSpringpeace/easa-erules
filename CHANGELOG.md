@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-16
+
 ### Added
 - **Link to the EASA PDF for an amendment published without XML.**
   `format_unavailable` now carries `error.alternatives`: what EASA publishes
