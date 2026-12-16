@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-16
+
 ### Fixed
 - **An unknown or ambiguous version reported as `source_drift`.** Pinning a
   version EASA does not have (`amendment-99`), or one that matches several
