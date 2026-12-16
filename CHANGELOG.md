@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
 ### Fixed
 - **An amendment published only as PDF reported as `source_drift`.** EASA's
   publication history lists CS-23 Amendment 4 (and Initial issue to
